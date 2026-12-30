@@ -51,7 +51,6 @@
       display: block;
     }
 
-    /* Плавный градиент снизу прямо в цвет фона */
     .hero-wrap::after {
       content: "";
       position: absolute;
@@ -68,7 +67,6 @@
       pointer-events: none;
     }
 
-    /* Контент слегка наезжает на плавный градиент обложки */
     .container {
       position: relative;
       z-index: 2;
@@ -77,7 +75,6 @@
       padding: 0 16px 24px;
     }
 
-    /* Поиск */
     .search-box {
       position: relative;
       margin-bottom: 14px;
@@ -117,7 +114,6 @@
       opacity: 0.7;
     }
 
-    /* Вкладки тем */
     .categories {
       display: flex;
       flex-wrap: wrap;
@@ -145,7 +141,6 @@
       box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
     }
 
-    /* Карточка фразы */
     .card-list {
       display: flex;
       flex-direction: column;
@@ -266,7 +261,6 @@
       padding-left: 2px;
     }
 
-    /* Словарь */
     .dict-item {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -298,7 +292,6 @@
     .empty { text-align: center; padding: 38px 18px; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
     .section-label { font-size: 12px; color: var(--emerald-bright); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
 
-    /* Парящая нижняя навигация */
     .bottom-nav {
       position: fixed;
       bottom: 12px;
@@ -354,12 +347,10 @@
 <body>
   <div id="toast" class="toast"></div>
 
-  <!-- Бесшовная обложка от края до края -->
   <div class="hero-wrap">
     <img src="cover.jpg" alt="Сборник фраз для бабунов" />
   </div>
 
-  <!-- Контент, плавно выходящий из градиента -->
   <div class="container" id="main-app">
     <div id="view-topics">
       <div class="search-box">
@@ -367,11 +358,13 @@
         <input type="text" id="search-input" placeholder="Найти фразу..." />
       </div>
       <div class="categories" id="categories"></div>
-      <div class="card-list" id="cards"></div>
+      <div class="card-list" id="cards">
+        <div class="empty">Загружаю фразы из таблицы...</div>
+      </div>
     </div>
 
     <div id="view-dict" style="display: none;">
-      <div class="section-label">Словарь: Вежливость</div>
+      <div class="section-label">Словарь</div>
       <div class="search-box">
         <span class="search-icon">📖</span>
         <input type="text" id="dict-search-input" placeholder="Поиск слова (рус. или груз.)..." />
@@ -403,32 +396,82 @@
       window.Telegram.WebApp.expand();
     }
 
-    const phrases = [
-      { id: 1, category: "Вежливость", ge: "გამარჯობა!", tr: "гамарджОба!", ru: "Здравствуйте! / Привет!", note: "Универсальное приветствие", audio: "audio/gamarjoba.mp3" },
-      { id: 2, category: "Вежливость", ge: "მოგესალმებით!", tr: "могесалмЕбит!", ru: "Приветствую вас!", note: "Более вежливый вариант", audio: "audio/mogesalmebit.mp3" },
-      { id: 3, category: "Вежливость", ge: "დიდი მადლობა!", tr: "дИди мадлОба!", ru: "Большое спасибо!", note: "", audio: "audio/madloba.mp3" },
-      { id: 4, category: "Вежливость", ge: "უკაცრავად, ვერ დამეხმარებით?", tr: "укацрАвад, вер дамехмарЕбит?", ru: "Извините, можете мне помочь?", note: "", audio: "audio/help.mp3" },
-      { id: 5, category: "Вежливость", ge: "ნახვამდის!", tr: "нахвАмдис!", ru: "До свидания!", note: "", audio: "audio/nakhvamdis.mp3" }
-    ];
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSgh3yeueQGHHsyirTUuOuNCzHea8rzvcLC8My1QORKoUuxdiCyIx4xWz_zKMKnuq9ky9-tFJMfDwYE/pub?output=csv";
 
-    const dictionary = [
-      { ru: "Да", ge: "კი / დიახ", tr: "ки / дИах" },
-      { ru: "Нет", ge: "არა", tr: "Ара" },
-      { ru: "Спасибо", ge: "მადლობა", tr: "мадлОба" },
-      { ru: "Пожалуйста (просьба)", ge: "თუ შეიძლება", tr: "ту шеицлЕба" },
-      { ru: "Пожалуйста (в ответ)", ge: "არაფრის", tr: "арафрИс" },
-      { ru: "Извините", ge: "უკაცრავად / ბოდიში", tr: "укацрАвад / бодИши" },
-      { ru: "Хорошо", ge: "კარგი", tr: "кАрги" },
-      { ru: "Не понимаю", ge: "ვერ გავიგე", tr: "вер гавИге" },
-      { ru: "Простите", ge: "მაპატიეთ", tr: "мапатИет" }
-    ];
-
-    const categories = ["Все", ...new Set(phrases.map(p => p.category))];
+    let phrases = [];
+    let categories = ["Все"];
     let activeCategory = "Все";
     let searchQuery = "";
     let dictSearchQuery = "";
     let favs = JSON.parse(localStorage.getItem("nikita_favs") || "[]");
     let currentAudio = null;
+
+    // Парсер CSV с поддержкой кавычек и запятых внутри фраз
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let val = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        const next = text[i + 1];
+        if (c === '"' && inQuotes && next === '"') {
+          val += '"'; i++;
+        } else if (c === '"') {
+          inQuotes = !inQuotes;
+        } else if (c === ',' && !inQuotes) {
+          row.push(val.trim()); val = "";
+        } else if ((c === '\r' || c === '\n') && !inQuotes) {
+          if (c === '\r' && next === '\n') i++;
+          row.push(val.trim());
+          if (row.some(cell => cell !== "")) rows.push(row);
+          row = []; val = "";
+        } else {
+          val += c;
+        }
+      }
+      if (val !== "" || row.length > 0) {
+        row.push(val.trim());
+        if (row.some(cell => cell !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    async function loadFromSheet() {
+      try {
+        const res = await fetch(`${SHEET_CSV_URL}&t=${Date.now()}`);
+        if (!res.ok) throw new Error("Network error");
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+
+        // Пропускаем строку заголовков (category, ge, tr, ru, note, audio)
+        const dataRows = rows.slice(1);
+        phrases = dataRows
+          .filter(r => r[1] || r[3]) // только непустые строки
+          .map((r, idx) => ({
+            id: idx + 1,
+            category: r[0] || "Разное",
+            ge: r[1] || "",
+            tr: r[2] || "",
+            ru: r[3] || "",
+            note: r[4] || "",
+            audio: r[5] || ""
+          }));
+
+        categories = ["Все", ...new Set(phrases.map(p => p.category))];
+        if (!categories.includes(activeCategory)) activeCategory = "Все";
+
+        renderCategories();
+        renderCards();
+        renderDict();
+        renderDaily();
+        renderFavs();
+      } catch (err) {
+        document.getElementById("cards").innerHTML =
+          `<div class="empty">Не удалось загрузить Google Таблицу.<br>Проверь интернет и попробуй обновить страницу.</div>`;
+      }
+    }
 
     function showToast(text) {
       const toast = document.getElementById("toast");
@@ -438,6 +481,7 @@
     }
 
     function playAudio(src) {
+      if (!src) { showToast("Озвучка ещё не добавлена"); return; }
       if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
       currentAudio = new Audio(src);
       currentAudio.play().catch(() => showToast("Озвучка ещё не добавлена"));
@@ -482,6 +526,10 @@
         (!q || p.ge.toLowerCase().includes(q) || p.tr.toLowerCase().includes(q) || p.ru.toLowerCase().includes(q))
       );
       const box = document.getElementById("cards");
+      if (!phrases.length) {
+        box.innerHTML = `<div class="empty">В таблице пока нет фраз.</div>`;
+        return;
+      }
       if (!filtered.length) {
         const gUrl = `https://translate.google.com/?sl=ru&tl=ka&text=${encodeURIComponent(searchQuery)}&op=translate`;
         box.innerHTML = `<div class="empty">В карточках не нашлось<br><a class="translate-link" href="${gUrl}" target="_blank">Найти в Google Переводчике</a></div>`;
@@ -490,9 +538,10 @@
       box.innerHTML = filtered.map(createCardHTML).join("");
     }
 
+    // Вкладка "Словарь" теперь автоматически берёт все строки из твоей таблицы в компактном виде
     function renderDict() {
       const q = dictSearchQuery.toLowerCase().trim();
-      const filtered = dictionary.filter(d =>
+      const filtered = phrases.filter(d =>
         !q || d.ru.toLowerCase().includes(q) || d.ge.toLowerCase().includes(q) || d.tr.toLowerCase().includes(q)
       );
       const box = document.getElementById("dict-list");
@@ -513,6 +562,10 @@
     }
 
     function renderDaily() {
+      if (!phrases.length) {
+        document.getElementById("daily-card").innerHTML = `<div class="empty">Загрузка...</div>`;
+        return;
+      }
       const dayIndex = new Date().getDate() % phrases.length;
       document.getElementById("daily-card").innerHTML = createCardHTML(phrases[dayIndex]);
     }
@@ -540,10 +593,7 @@
       });
     });
 
-    renderCategories();
-    renderCards();
-    renderDict();
-    renderDaily();
+    loadFromSheet();
   </script>
 </body>
 </html>
