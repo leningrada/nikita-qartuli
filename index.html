@@ -54,4 +54,556 @@
     .hero-wrap::after {
       content: "";
       position: absolute;
-      left
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 130px;
+      background: linear-gradient(
+        to bottom,
+        rgba(7, 11, 10, 0) 0%,
+        rgba(7, 11, 10, 0.72) 55%,
+        var(--bg) 100%
+      );
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 500px;
+      margin: -56px auto 0;
+      padding: 0 16px 24px;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px 14px 44px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      outline: none;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--emerald-bright);
+      background: rgba(20, 34, 30, 0.94);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
+    }
+
+    .search-box input::placeholder { color: var(--text-muted); }
+
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      opacity: 0.7;
+    }
+
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, var(--emerald-bright) 0%, var(--emerald) 100%);
+      color: #041d15;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-category {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--emerald-bright);
+      font-weight: 800;
+      background: var(--emerald-soft);
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+
+    .fav-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .fav-btn.active {
+      color: var(--emerald-bright);
+      border-color: var(--border-strong);
+      background: var(--emerald-soft);
+    }
+
+    .georgian {
+      font-family: "Noto Sans Georgian", "Manrope", sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 5px;
+      line-height: 1.3;
+    }
+
+    .transcription {
+      font-size: 14px;
+      color: var(--emerald-bright);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.07);
+      margin-bottom: 10px;
+    }
+
+    .translation {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .audio-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--emerald-bright);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .play-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      color: #041d15;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      padding-left: 2px;
+    }
+
+    .dict-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .dict-ru { font-size: 15px; font-weight: 600; color: var(--text-main); }
+    .dict-ge-wrap { text-align: right; }
+    .dict-ge { font-family: "Noto Sans Georgian", sans-serif; font-size: 17px; font-weight: 700; color: var(--emerald-bright); }
+    .dict-tr { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
+
+    .translate-link {
+      display: inline-block;
+      margin-top: 14px;
+      background: linear-gradient(135deg, var(--emerald-bright) 0%, var(--emerald) 100%);
+      color: #041d15;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 12px 20px;
+      border-radius: 14px;
+    }
+
+    .empty { text-align: center; padding: 38px 18px; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+    .section-label { font-size: 12px; color: var(--emerald-bright); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      max-width: 472px;
+      margin: 0 auto;
+      background: rgba(13, 21, 19, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(52, 211, 153, 0.18);
+      border-radius: 22px;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      z-index: 10;
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 14px;
+    }
+
+    .nav-item.active {
+      color: var(--emerald-bright);
+      background: var(--emerald-soft);
+    }
+
+    .nav-icon { font-size: 18px; line-height: 1; }
+
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-20px);
+      background: #14221e; color: var(--text-main); border: 1px solid var(--emerald-bright);
+      padding: 11px 18px; border-radius: 14px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 20; white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="hero-wrap">
+    <img src="cover.jpg" alt="Сборник фраз для бабунов" />
+  </div>
+
+  <div class="container" id="main-app">
+    <div id="view-topics">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Найти фразу..." />
+      </div>
+      <div class="categories" id="categories"></div>
+      <div class="card-list" id="cards">
+        <div class="empty">Загружаю фразы из таблицы...</div>
+      </div>
+    </div>
+
+    <div id="view-dict" style="display: none;">
+      <div class="section-label">Словарь</div>
+      <div class="search-box">
+        <span class="search-icon">📖</span>
+        <input type="text" id="dict-search-input" placeholder="Поиск слова (рус. или груз.)..." />
+      </div>
+      <div class="card-list" id="dict-list"></div>
+    </div>
+
+    <div id="view-daily" style="display: none;">
+      <div class="section-label">Фраза дня</div>
+      <div id="daily-card"></div>
+    </div>
+
+    <div id="view-fav" style="display: none;">
+      <div class="section-label">Сохранённые фразы</div>
+      <div class="card-list" id="fav-cards"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="topics"><span class="nav-icon">📚</span><span>Темы</span></button>
+    <button class="nav-item" data-tab="dict"><span class="nav-icon">📖</span><span>Словарь</span></button>
+    <button class="nav-item" data-tab="daily"><span class="nav-icon">✨</span><span>Сегодня</span></button>
+    <button class="nav-item" data-tab="fav"><span class="nav-icon">★</span><span>Избранное</span></button>
+  </nav>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSgh3yeueQGHHsyirTUuOuNCzHea8rzvcLC8My1QORKoUuxdiCyIx4xWz_zKMKnuq9ky9-tFJMfDwYE/pub?output=csv";
+
+    let phrases = [];
+    let categories = ["Все"];
+    let activeCategory = "Все";
+    let searchQuery = "";
+    let dictSearchQuery = "";
+    let favs = JSON.parse(localStorage.getItem("nikita_favs") || "[]");
+    let currentAudio = null;
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let val = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        const next = text[i + 1];
+        if (c === '"' && inQuotes && next === '"') {
+          val += '"'; i++;
+        } else if (c === '"') {
+          inQuotes = !inQuotes;
+        } else if (c === ',' && !inQuotes) {
+          row.push(val.trim()); val = "";
+        } else if ((c === '\r' || c === '\n') && !inQuotes) {
+          if (c === '\r' && next === '\n') i++;
+          row.push(val.trim());
+          if (row.some(cell => cell !== "")) rows.push(row);
+          row = []; val = "";
+        } else {
+          val += c;
+        }
+      }
+      if (val !== "" || row.length > 0) {
+        row.push(val.trim());
+        if (row.some(cell => cell !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    async function loadFromSheet() {
+      const urls = [
+        SHEET_CSV_URL,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(SHEET_CSV_URL)}`
+      ];
+
+      for (const url of urls) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const csvText = await res.text();
+          if (!csvText || csvText.trim().startsWith("<!DOCTYPE")) continue;
+
+          const rows = parseCSV(csvText);
+          const dataRows = rows.slice(1);
+          phrases = dataRows
+            .filter(r => r[1] || r[3])
+            .map((r, idx) => ({
+              id: idx + 1,
+              category: r[0] || "Разное",
+              ge: r[1] || "",
+              tr: r[2] || "",
+              ru: r[3] || "",
+              note: r[4] || "",
+              audio: r[5] || ""
+            }));
+
+          if (phrases.length > 0) {
+            categories = ["Все", ...new Set(phrases.map(p => p.category))];
+            if (!categories.includes(activeCategory)) activeCategory = "Все";
+
+            renderCategories();
+            renderCards();
+            renderDict();
+            renderDaily();
+            renderFavs();
+            return;
+          }
+        } catch (e) {
+          // Пробуем следующий URL из списка
+        }
+      }
+
+      document.getElementById("cards").innerHTML =
+        `<div class="empty">Не удалось загрузить Google Таблицу.<br>Проверь интернет и попробуй обновить страницу.</div>`;
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function playAudio(src) {
+      if (!src) { showToast("Озвучка ещё не добавлена"); return; }
+      if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+      currentAudio = new Audio(src);
+      currentAudio.play().catch(() => showToast("Озвучка ещё не добавлена"));
+    }
+
+    function toggleFav(id) {
+      favs = favs.includes(id) ? favs.filter(i => i !== id) : [...favs, id];
+      localStorage.setItem("nikita_favs", JSON.stringify(favs));
+      renderCards(); renderFavs(); renderDaily();
+    }
+
+    function createCardHTML(p) {
+      const isFav = favs.includes(p.id);
+      return `
+        <div class="card">
+          <div class="card-top">
+            <span class="card-category">${p.category}</span>
+            <button class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFav(${p.id})">${isFav ? "★" : "☆"}</button>
+          </div>
+          <div class="georgian">${p.ge}</div>
+          <div class="transcription">${p.tr}</div>
+          <div class="divider"></div>
+          <div class="translation">${p.ru}</div>
+          ${p.note ? `<div class="note">${p.note}</div>` : `<div style="margin-bottom:14px"></div>`}
+          <button class="audio-btn" onclick="playAudio('${p.audio}')">
+            <span class="play-circle">▶</span> Слушать озвучку
+          </button>
+        </div>
+      `;
+    }
+
+    function renderCategories() {
+      document.getElementById("categories").innerHTML = categories.map(cat =>
+        `<button class="chip ${cat === activeCategory ? "active" : ""}" onclick="activeCategory='${cat}';renderCategories();renderCards();">${cat}</button>`
+      ).join("");
+    }
+
+    function renderCards() {
+      const q = searchQuery.toLowerCase().trim();
+      const filtered = phrases.filter(p =>
+        (activeCategory === "Все" || p.category === activeCategory) &&
+        (!q || p.ge.toLowerCase().includes(q) || p.tr.toLowerCase().includes(q) || p.ru.toLowerCase().includes(q))
+      );
+      const box = document.getElementById("cards");
+      if (!phrases.length) {
+        box.innerHTML = `<div class="empty">В таблице пока нет фраз.</div>`;
+        return;
+      }
+      if (!filtered.length) {
+        const gUrl = `https://translate.google.com/?sl=ru&tl=ka&text=${encodeURIComponent(searchQuery)}&op=translate`;
+        box.innerHTML = `<div class="empty">В карточках не нашлось<br><a class="translate-link" href="${gUrl}" target="_blank">Найти в Google Переводчике</a></div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(createCardHTML).join("");
+    }
+
+    function renderDict() {
+      const q = dictSearchQuery.toLowerCase().trim();
+      const filtered = phrases.filter(d =>
+        !q || d.ru.toLowerCase().includes(q) || d.ge.toLowerCase().includes(q) || d.tr.toLowerCase().includes(q)
+      );
+      const box = document.getElementById("dict-list");
+      if (!filtered.length) {
+        const gUrl = `https://translate.google.com/?sl=ru&tl=ka&text=${encodeURIComponent(dictSearchQuery)}&op=translate`;
+        box.innerHTML = `<div class="empty">Такого слова пока нет в базе<br><a class="translate-link" href="${gUrl}" target="_blank">Перевести в Google Переводчике</a></div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(d => `
+        <div class="dict-item">
+          <div class="dict-ru">${d.ru}</div>
+          <div class="dict-ge-wrap">
+            <div class="dict-ge">${d.ge}</div>
+            <div class="dict-tr">${d.tr}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderDaily() {
+      if (!phrases.length) {
+        document.getElementById("daily-card").innerHTML = `<div class="empty">Загрузка...</div>`;
+        return;
+      }
+      const dayIndex = new Date().getDate() % phrases.length;
+      document.getElementById("daily-card").innerHTML = createCardHTML(phrases[dayIndex]);
+    }
+
+    function renderFavs() {
+      const favList = phrases.filter(p => favs.includes(p.id));
+      document.getElementById("fav-cards").innerHTML = favList.length
+        ? favList.map(createCardHTML).join("")
+        : `<div class="empty">Пока пусто. Нажимай ☆ на любой карточке, чтобы сохранить фразу.</div>`;
+    }
+
+    document.getElementById("search-input").addEventListener("input", e => { searchQuery = e.target.value; renderCards(); });
+    document.getElementById("dict-search-input").addEventListener("input", e => { dictSearchQuery = e.target.value; renderDict(); });
+
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["topics", "dict", "daily", "fav"].forEach(t => {
+          document.getElementById("view-" + t).style.display = t === tab ? "block" : "none";
+        });
+        if (tab === "fav") renderFavs();
+        if (tab === "daily") renderDaily();
+      });
+    });
+
+    loadFromSheet();
+  </script>
+</body>
+</html>
