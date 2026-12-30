@@ -11,9 +11,8 @@
   <style>
     :root {
       --bg: #070b0a;
-      --bg-glow: radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.22) 0%, rgba(7, 11, 10, 0) 55%);
-      --surface: rgba(18, 28, 25, 0.72);
-      --border: rgba(52, 211, 153, 0.14);
+      --surface: rgba(18, 28, 25, 0.82);
+      --border: rgba(52, 211, 153, 0.16);
       --border-strong: rgba(52, 211, 153, 0.35);
       --text-main: #f5f9f8;
       --text-secondary: #c9d8d4;
@@ -21,7 +20,6 @@
       --emerald: #10b981;
       --emerald-bright: #34d399;
       --emerald-soft: rgba(16, 185, 129, 0.14);
-      --radius-lg: 24px;
       --radius-md: 18px;
     }
 
@@ -32,63 +30,80 @@
       margin: 0;
       font-family: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
-      background-image: var(--bg-glow);
-      background-attachment: fixed;
       color: var(--text-main);
       padding-bottom: 96px;
       min-height: 100vh;
     }
 
-    .container {
+    /* Бесшовная обложка от края до края с плавным растворением вниз */
+    .hero-wrap {
+      position: relative;
+      width: 100%;
       max-width: 500px;
       margin: 0 auto;
-      padding: 12px 14px 24px;
-    }
-
-    /* Аккуратный баннер-обложка в пол-экрана без обрезки краёв */
-    .cover-banner {
-      width: 100%;
-      background: #070b0a;
-      border: 1px solid var(--border);
-      border-radius: 22px;
       overflow: hidden;
-      margin-bottom: 14px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      background: #070b0a;
     }
 
-    .cover-banner img {
+    .hero-wrap img {
       width: 100%;
-      max-height: 46vh;
       height: auto;
       display: block;
-      object-fit: contain;
-      margin: 0 auto;
+    }
+
+    /* Плавный градиент снизу прямо в цвет фона */
+    .hero-wrap::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 130px;
+      background: linear-gradient(
+        to bottom,
+        rgba(7, 11, 10, 0) 0%,
+        rgba(7, 11, 10, 0.72) 55%,
+        var(--bg) 100%
+      );
+      pointer-events: none;
+    }
+
+    /* Контент слегка наезжает на плавный градиент обложки */
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 500px;
+      margin: -56px auto 0;
+      padding: 0 16px 24px;
     }
 
     /* Поиск */
     .search-box {
       position: relative;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .search-box input {
       width: 100%;
       background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 13px 16px 13px 44px;
+      padding: 14px 16px 14px 44px;
       color: var(--text-main);
       font-family: inherit;
       font-size: 15px;
       font-weight: 500;
       outline: none;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
       transition: all 0.2s ease;
     }
 
     .search-box input:focus {
       border-color: var(--emerald-bright);
-      background: rgba(20, 34, 30, 0.9);
-      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+      background: rgba(20, 34, 30, 0.94);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
     }
 
     .search-box input::placeholder { color: var(--text-muted); }
@@ -99,7 +114,7 @@
       top: 50%;
       transform: translateY(-50%);
       font-size: 16px;
-      opacity: 0.65;
+      opacity: 0.7;
     }
 
     /* Вкладки тем */
@@ -107,7 +122,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .chip {
@@ -115,7 +130,7 @@
       color: var(--text-muted);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 8px 15px;
+      padding: 8px 16px;
       font-family: inherit;
       font-size: 13px;
       font-weight: 700;
@@ -339,12 +354,13 @@
 <body>
   <div id="toast" class="toast"></div>
 
-  <div class="container" id="main-app">
-    <!-- Компактная обложка без обрезки краёв -->
-    <div class="cover-banner">
-      <img src="cover.jpg" alt="Сборник фраз для бабунов" />
-    </div>
+  <!-- Бесшовная обложка от края до края -->
+  <div class="hero-wrap">
+    <img src="cover.jpg" alt="Сборник фраз для бабунов" />
+  </div>
 
+  <!-- Контент, плавно выходящий из градиента -->
+  <div class="container" id="main-app">
     <div id="view-topics">
       <div class="search-box">
         <span class="search-icon">🔍</span>
