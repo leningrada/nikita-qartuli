@@ -5,165 +5,398 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Qartuli для Никиты</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Georgian:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0b1110;
-      --surface: #131c1a;
-      --surface-alt: #182421;
-      --border: #21332e;
-      --text-main: #f3f7f6;
-      --text-muted: #94a8a3;
+      --bg: #070b0a;
+      --bg-glow: radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.22) 0%, rgba(7, 11, 10, 0) 55%);
+      --surface: rgba(18, 28, 25, 0.72);
+      --surface-solid: #111b18;
+      --border: rgba(52, 211, 153, 0.14);
+      --border-strong: rgba(52, 211, 153, 0.35);
+      --text-main: #f5f9f8;
+      --text-secondary: #c9d8d4;
+      --text-muted: #7f9690;
       --emerald: #10b981;
-      --emerald-soft: rgba(16, 185, 129, 0.16);
       --emerald-bright: #34d399;
-      --radius: 18px;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --radius-lg: 24px;
+      --radius-md: 18px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-attachment: fixed;
       color: var(--text-main);
-      padding-bottom: 84px;
+      padding-bottom: 96px;
+      min-height: 100vh;
     }
 
-    .container { max-width: 520px; margin: 0 auto; padding: 18px 16px 24px; }
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 20px 18px 24px;
+    }
 
+    /* Стильная шапка */
     .hero {
-      background: linear-gradient(135deg, #0d2620 0%, #101917 100%);
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.18) 0%, rgba(14, 22, 20, 0.85) 100%);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 20px;
-      margin-bottom: 16px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: var(--radius-lg);
+      padding: 24px 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
     }
 
     .badge {
-      display: inline-block;
-      background: var(--emerald-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.25);
       color: var(--emerald-bright);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 6px 12px;
       border-radius: 999px;
-      margin-bottom: 8px;
+      margin-bottom: 14px;
     }
 
-    .hero h1 { margin: 0 0 6px; font-size: 25px; font-weight: 800; }
-    .hero p { margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.4; }
-    .stats { margin-top: 12px; display: flex; gap: 14px; font-size: 13px; color: var(--emerald-bright); font-weight: 600; }
+    .badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      box-shadow: 0 0 8px var(--emerald-bright);
+    }
 
-    .search-box { position: relative; margin-bottom: 14px; }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .stats {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .stat-pill span {
+      color: var(--emerald-bright);
+      margin-right: 4px;
+    }
+
+    /* Поиск */
+    .search-box {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
     .search-box input {
       width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px 14px 13px 42px;
+      border-radius: 16px;
+      padding: 14px 16px 14px 44px;
       color: var(--text-main);
+      font-family: inherit;
       font-size: 15px;
+      font-weight: 500;
       outline: none;
+      transition: all 0.2s ease;
     }
-    .search-box input:focus { border-color: var(--emerald); }
-    .search-box input::placeholder { color: var(--text-muted); }
-    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; opacity: 0.7; }
 
-    .categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
-    .categories::-webkit-scrollbar { display: none; }
+    .search-box input:focus {
+      border-color: var(--emerald-bright);
+      background: rgba(20, 34, 30, 0.9);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+    }
+
+    .search-box input::placeholder { color: var(--text-muted); }
+
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      opacity: 0.65;
+    }
+
+    /* Вкладки тем */
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
 
     .chip {
-      flex: 0 0 auto;
       background: var(--surface);
       color: var(--text-muted);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 8px 14px;
+      padding: 9px 16px;
+      font-family: inherit;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      transition: all 0.2s ease;
     }
-    .chip.active { background: var(--emerald); color: #041f16; border-color: var(--emerald); }
 
-    .card-list { display: flex; flex-direction: column; gap: 12px; }
+    .chip.active {
+      background: linear-gradient(135deg, var(--emerald-bright) 0%, var(--emerald) 100%);
+      color: #041d15;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+
+    /* Карточка фразы */
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      transition: transform 0.15s ease, border-color 0.2s ease;
     }
 
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
-    .card-category { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--emerald-bright); font-weight: 700; }
-    .fav-btn { background: transparent; border: none; font-size: 20px; cursor: pointer; padding: 0; color: var(--text-muted); }
-    .fav-btn.active { color: var(--emerald-bright); }
-
-    .georgian { font-size: 21px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; line-height: 1.3; }
-    .transcription { font-size: 15px; color: var(--emerald-bright); font-weight: 500; margin-bottom: 6px; }
-    .translation { font-size: 15px; color: #dce6e4; margin-bottom: 6px; line-height: 1.35; }
-    .note { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; font-style: italic; }
-
-    .audio-btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--emerald-soft); color: var(--emerald-bright);
-      border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 12px;
-      padding: 9px 14px; font-size: 14px; font-weight: 600; cursor: pointer;
-    }
-
-    /* Компактные строки словаря */
-    .dict-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
+    .card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      margin-bottom: 12px;
     }
+
+    .card-category {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--emerald-bright);
+      font-weight: 800;
+      background: var(--emerald-soft);
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+
+    .fav-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .fav-btn.active {
+      color: var(--emerald-bright);
+      border-color: var(--border-strong);
+      background: var(--emerald-soft);
+    }
+
+    .georgian {
+      font-family: "Noto Sans Georgian", "Manrope", sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .transcription {
+      font-size: 15px;
+      color: var(--emerald-bright);
+      font-weight: 600;
+      margin-bottom: 12px;
+      letter-spacing: 0.1px;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.07);
+      margin-bottom: 12px;
+    }
+
+    .translation {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .audio-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--emerald-bright);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .audio-btn:active {
+      transform: scale(0.98);
+      background: var(--emerald);
+      color: #041d15;
+    }
+
+    .play-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      color: #041d15;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      padding-left: 2px;
+    }
+
+    /* Словарь */
+    .dict-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
     .dict-ru { font-size: 15px; font-weight: 600; color: var(--text-main); }
-    .dict-cat { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
     .dict-ge-wrap { text-align: right; }
-    .dict-ge { font-size: 16px; font-weight: 700; color: var(--emerald-bright); }
-    .dict-tr { font-size: 12px; color: var(--text-muted); }
+    .dict-ge { font-family: "Noto Sans Georgian", sans-serif; font-size: 17px; font-weight: 700; color: var(--emerald-bright); }
+    .dict-tr { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
 
     .translate-link {
       display: inline-block;
-      margin-top: 12px;
-      background: var(--emerald);
-      color: #041f16;
+      margin-top: 14px;
+      background: linear-gradient(135deg, var(--emerald-bright) 0%, var(--emerald) 100%);
+      color: #041d15;
       text-decoration: none;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 14px;
-      padding: 11px 18px;
-      border-radius: 12px;
+      padding: 12px 20px;
+      border-radius: 14px;
     }
 
-    .empty { text-align: center; padding: 34px 16px; color: var(--text-muted); font-size: 15px; }
-    .section-label { font-size: 13px; color: var(--emerald-bright); font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 10px; }
+    .empty { text-align: center; padding: 38px 18px; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+    .section-label { font-size: 12px; color: var(--emerald-bright); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
 
+    /* Парящая нижняя навигация */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(11, 17, 16, 0.95);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around;
-      padding: 10px 4px calc(10px + env(safe-area-inset-bottom));
+      position: fixed;
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      max-width: 472px;
+      margin: 0 auto;
+      background: rgba(13, 21, 19, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(52, 211, 153, 0.18);
+      border-radius: 22px;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
       z-index: 10;
     }
+
     .nav-item {
-      background: transparent; border: none; color: var(--text-muted);
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 10px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 14px;
+      transition: all 0.2s ease;
     }
-    .nav-item.active { color: var(--emerald-bright); }
-    .nav-icon { font-size: 19px; line-height: 1; }
+
+    .nav-item.active {
+      color: var(--emerald-bright);
+      background: var(--emerald-soft);
+    }
+
+    .nav-icon { font-size: 18px; line-height: 1; }
 
     .toast {
       position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-20px);
-      background: #1b2c27; color: var(--text-main); border: 1px solid var(--emerald);
-      padding: 10px 16px; border-radius: 12px; font-size: 13px; opacity: 0;
-      pointer-events: none; transition: all 0.25s ease; z-index: 20; white-space: nowrap;
+      background: #14221e; color: var(--text-main); border: 1px solid var(--emerald-bright);
+      padding: 11px 18px; border-radius: 14px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 20; white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
@@ -175,14 +408,13 @@
     <div class="hero">
       <div class="badge">Личный сборник для Никиты</div>
       <h1>Живой грузинский</h1>
-      <p>Разговорные фразы с моей озвучкой + встроенный русско-грузинский словарь.</p>
+      <p>Разговорные фразы, транскрипция и моя озвучка — всё в одном стильном месте.</p>
       <div class="stats">
-        <span id="stat-phrases">0 фраз</span>
-        <span id="stat-dict">0 слов в словаре</span>
+        <div class="stat-pill"><span id="stat-phrases">0</span> фраз</div>
+        <div class="stat-pill"><span id="stat-dict">0</span> слов</div>
       </div>
     </div>
 
-    <!-- Вкладка 1: Темы (фразы) -->
     <div id="view-topics">
       <div class="search-box">
         <span class="search-icon">🔍</span>
@@ -192,24 +424,20 @@
       <div class="card-list" id="cards"></div>
     </div>
 
-    <!-- Вкладка 2: Словарь -->
     <div id="view-dict" style="display: none;">
-      <div class="section-label">Русско-грузинский словарь</div>
+      <div class="section-label">Словарь: Вежливость</div>
       <div class="search-box">
         <span class="search-icon">📖</span>
         <input type="text" id="dict-search-input" placeholder="Поиск слова (рус. или груз.)..." />
       </div>
-      <div class="categories" id="dict-categories"></div>
       <div class="card-list" id="dict-list"></div>
     </div>
 
-    <!-- Вкладка 3: Фраза дня -->
     <div id="view-daily" style="display: none;">
       <div class="section-label">Фраза дня</div>
       <div id="daily-card"></div>
     </div>
 
-    <!-- Вкладка 4: Избранное -->
     <div id="view-fav" style="display: none;">
       <div class="section-label">Сохранённые фразы</div>
       <div class="card-list" id="fav-cards"></div>
@@ -219,7 +447,7 @@
   <nav class="bottom-nav">
     <button class="nav-item active" data-tab="topics"><span class="nav-icon">📚</span><span>Темы</span></button>
     <button class="nav-item" data-tab="dict"><span class="nav-icon">📖</span><span>Словарь</span></button>
-    <button class="nav-item" data-tab="daily"><span class="nav-icon">✨</span><span>Фраза дня</span></button>
+    <button class="nav-item" data-tab="daily"><span class="nav-icon">✨</span><span>Сегодня</span></button>
     <button class="nav-item" data-tab="fav"><span class="nav-icon">★</span><span>Избранное</span></button>
   </nav>
 
@@ -229,83 +457,35 @@
       window.Telegram.WebApp.expand();
     }
 
-    // 1. ФРАЗЫ (из разделов сборника)
     const phrases = [
-      { id: 1, category: "Приветствие", ge: "გამარჯობა!", tr: "гамарджОба!", ru: "Здравствуйте! / Привет!", note: "Универсальное приветствие", audio: "audio/gamarjoba.mp3" },
-      { id: 2, category: "Приветствие", ge: "მოგესალმებით!", tr: "могесалмЕбит!", ru: "Приветствую вас!", note: "Более вежливый вариант", audio: "audio/mogesalmebit.mp3" },
-      { id: 3, category: "Приветствие", ge: "დილა / დღე / საღამო მშვიდობისა!", tr: "дИла / дге / сагАмо мшвидобИса!", ru: "Доброе утро / день / вечер!", note: "", audio: "audio/dila.mp3" },
-      { id: 4, category: "С незнакомцем", ge: "უკაცრავად, ვერ დამეხმარებით?", tr: "укацрАвад, вер дамехмарЕбит?", ru: "Извините, можете мне помочь?", note: "", audio: "audio/help.mp3" },
-      { id: 5, category: "С незнакомцем", ge: "ძალიან ნაცნობი სახე გაქვთ!", tr: "дзАлиан нацнОби сАхе гаквт!", ru: "У вас очень знакомое лицо!", note: "", audio: "audio/face.mp3" },
-      { id: 6, category: "С друзьями", ge: "რას შვრები?", tr: "рас шврЕби?", ru: "Чё делаешь? / Чем занимаешься?", note: "", audio: "audio/rasshvrebi.mp3" },
-      { id: 7, category: "С друзьями", ge: "ტვინი შეჭამა ჩემმა უფროსმა", tr: "твИни шечАма чЕмма уфрОсма", ru: "Задолбал мой начальник", note: "Досл.: съел мозги", audio: "audio/tvini.mp3" },
-      { id: 8, category: "С друзьями", ge: "წამოხვალ დღეს კინოში?", tr: "цамохвАл дгес кинОши?", ru: "Пойдёшь сегодня в кино?", note: "", audio: "audio/kino.mp3" },
-      { id: 9, category: "В ресторане", ge: "ჩვეულებრივი რძით თუ ალტერნატიულით?", tr: "чвеулебрИви рдзит ту алтернатиУлит?", ru: "На обычном или альтернативном молоке?", note: "Часто спрашивают в кофейнях", audio: "audio/milk.mp3" },
-      { id: 10, category: "В ресторане", ge: "ანგარიში, თუ შეიძლება", tr: "ангарИши, ту шеицлЕба", ru: "Счёт, пожалуйста", note: "", audio: "audio/angarishi.mp3" },
-      { id: 11, category: "В ресторане", ge: "ძალიან გემრიელია!", tr: "дзАлиан гемриЭлиа!", ru: "Очень вкусно!", note: "", audio: "audio/gemrielia.mp3" },
-      { id: 12, category: "В транспорте", ge: "აქ გამიჩერეთ, თუ შეიძლება", tr: "ак гамичерЕт, ту шеицлЕба", ru: "Здесь остановите, пожалуйста", note: "", audio: "audio/stop.mp3" },
-      { id: 13, category: "В транспорте", ge: "ეს მიდის საბურთალოზე?", tr: "эс мИдис сабуртАлозе?", ru: "Этот едет на Сабуртало?", note: "", audio: "audio/saburtalo.mp3" },
-      { id: 14, category: "Конфликты", ge: "რა სისულელეა!", tr: "ра сисулЕлеа!", ru: "Что за глупости!", note: "", audio: "audio/sisulelea.mp3" },
-      { id: 15, category: "Конфликты", ge: "ვინ მოგცა ამის უფლება?!", tr: "вин мОгца амис уфлЕба?!", ru: "Кто тебе дал на это право?!", note: "", audio: "audio/ufleba.mp3" },
-      { id: 16, category: "Прощаемся", ge: "ნახვამდის!", tr: "нахвАмдис!", ru: "До свидания!", note: "", audio: "audio/nakhvamdis.mp3" },
-      { id: 17, category: "Прощаемся", ge: "დროებით!", tr: "дроЭбит!", ru: "До скорого! / Пока!", note: "", audio: "audio/droebit.mp3" }
+      { id: 1, category: "Вежливость", ge: "გამარჯობა!", tr: "гамарджОба!", ru: "Здравствуйте! / Привет!", note: "Универсальное приветствие", audio: "audio/gamarjoba.mp3" },
+      { id: 2, category: "Вежливость", ge: "მოგესალმებით!", tr: "могесалмЕбит!", ru: "Приветствую вас!", note: "Более вежливый вариант", audio: "audio/mogesalmebit.mp3" },
+      { id: 3, category: "Вежливость", ge: "დიდი მადლობა!", tr: "дИди мадлОба!", ru: "Большое спасибо!", note: "", audio: "audio/madloba.mp3" },
+      { id: 4, category: "Вежливость", ge: "უკაცრავად, ვერ დამეხმარებით?", tr: "укацрАвад, вер дамехмарЕбит?", ru: "Извините, можете мне помочь?", note: "", audio: "audio/help.mp3" },
+      { id: 5, category: "Вежливость", ge: "ნახვამდის!", tr: "нахвАмдис!", ru: "До свидания!", note: "", audio: "audio/nakhvamdis.mp3" }
     ];
 
-    // 2. ВСТРОЕННЫЙ БАЗОВЫЙ СЛОВАРЬ
     const dictionary = [
-      { cat: "Вежливость", ru: "Да", ge: "კი / დიახ", tr: "ки / дИах" },
-      { cat: "Вежливость", ru: "Нет", ge: "არა", tr: "Ара" },
-      { cat: "Вежливость", ru: "Спасибо", ge: "მადლობა", tr: "мадлОба" },
-      { cat: "Вежливость", ru: "Пожалуйста (просьба)", ge: "თუ შეიძლება", tr: "ту шеицлЕба" },
-      { cat: "Вежливость", ru: "Пожалуйста (в ответ)", ge: "არაფრის", tr: "арафрИс" },
-      { cat: "Вежливость", ru: "Извините", ge: "უკაცრავად / ბოდიში", tr: "укацрАвад / бодИши" },
-      { cat: "Вежливость", ru: "Хорошо", ge: "კარგი", tr: "кАрги" },
-      { cat: "Вежливость", ru: "Плохо", ge: "ცუდი", tr: "цУди" },
-      { cat: "Вежливость", ru: "Не понимаю", ge: "ვერ გავიგე", tr: "вер гавИге" },
-      { cat: "Вежливость", ru: "Сколько стоит?", ge: "რა ღირს?", tr: "ра гирс?" },
-      { cat: "Город", ru: "Прямо", ge: "პირდაპირ", tr: "пирдапИр" },
-      { cat: "Город", ru: "Налево", ge: "მარცხნივ", tr: "мАрцхнив" },
-      { cat: "Город", ru: "Направо", ge: "მარჯვნივ", tr: "мАрчжвнив" },
-      { cat: "Город", ru: "Где находится?", ge: "სად არის?", tr: "сад Арис?" },
-      { cat: "Город", ru: "Остановка", ge: "გაჩერება", tr: "гачерЕба" },
-      { cat: "Город", ru: "Метро", ge: "მეტრო", tr: "мЭтро" },
-      { cat: "Город", ru: "Аптека", ge: "აფთიაქი", tr: "афтИаки" },
-      { cat: "Город", ru: "Магазин", ge: "მაღაზია", tr: "магазИа" },
-      { cat: "Город", ru: "Улица", ge: "ქუჩა", tr: "кУча" },
-      { cat: "Город", ru: "Дом", ge: "სახლი", tr: "сАхли" },
-      { cat: "Еда и напитки", ru: "Вода", ge: "წყალი", tr: "цкАли" },
-      { cat: "Еда и напитки", ru: "Хлеб", ge: "პური", tr: "пУри" },
-      { cat: "Еда и напитки", ru: "Вино", ge: "ღვინო", tr: "гвИно" },
-      { cat: "Еда и напитки", ru: "Пиво", ge: "ლუდი", tr: "лУди" },
-      { cat: "Еда и напитки", ru: "Кофе", ge: "ყავა", tr: "кАва" },
-      { cat: "Еда и напитки", ru: "Чай", ge: "ჩაი", tr: "чАи" },
-      { cat: "Еда и напитки", ru: "Мясо", ge: "ხორცი", tr: "хОрци" },
-      { cat: "Еда и напитки", ru: "Сыр", ge: "ყველი", tr: "квЭли" },
-      { cat: "Еда и напитки", ru: "Соль", ge: "მარილი", tr: "марИли" },
-      { cat: "Еда и напитки", ru: "Сахар", ge: "შაქარი", tr: "шакАри" },
-      { cat: "Еда и напитки", ru: "Счёт", ge: "ანგარიში", tr: "ангарИши" },
-      { cat: "Люди и время", ru: "Я", ge: "მე", tr: "ме" },
-      { cat: "Люди и время", ru: "Ты", ge: "შენ", tr: "шен" },
-      { cat: "Люди и время", ru: "Мы", ge: "ჩვენ", tr: "чвен" },
-      { cat: "Люди и время", ru: "Друг", ge: "მეგობარი", tr: "мегобАри" },
-      { cat: "Люди и время", ru: "Мама", ge: "დედა", tr: "дЭда" },
-      { cat: "Люди и время", ru: "Папа", ge: "მამა", tr: "мАма" },
-      { cat: "Люди и время", ru: "Сегодня", ge: "დღეს", tr: "дгес" },
-      { cat: "Люди и время", ru: "Завтра", ge: "ხვალ", tr: "хвал" },
-      { cat: "Люди и время", ru: "Вчера", ge: "გუშინ", tr: "гУшин" },
-      { cat: "Люди и время", ru: "Сейчас", ge: "ახლა", tr: "Ахла" }
+      { ru: "Да", ge: "კი / დიახ", tr: "ки / дИах" },
+      { ru: "Нет", ge: "არა", tr: "Ара" },
+      { ru: "Спасибо", ge: "მადლობა", tr: "мадлОба" },
+      { ru: "Пожалуйста (просьба)", ge: "თუ შეიძლება", tr: "ту шеицлЕба" },
+      { ru: "Пожалуйста (в ответ)", ge: "არაფრის", tr: "арафрИс" },
+      { ru: "Извините", ge: "უკაცრავად / ბოდიში", tr: "укацрАвад / бодИши" },
+      { ru: "Хорошо", ge: "კარგი", tr: "кАрги" },
+      { ru: "Не понимаю", ge: "ვერ გავიგე", tr: "вер гавИге" },
+      { ru: "Простите", ge: "მაპატიეთ", tr: "мапатИет" }
     ];
 
     const categories = ["Все", ...new Set(phrases.map(p => p.category))];
-    const dictCategories = ["Все", ...new Set(dictionary.map(d => d.cat))];
     let activeCategory = "Все";
-    let activeDictCat = "Все";
     let searchQuery = "";
     let dictSearchQuery = "";
     let favs = JSON.parse(localStorage.getItem("nikita_favs") || "[]");
     let currentAudio = null;
 
-    document.getElementById("stat-phrases").textContent = `${phrases.length} фраз`;
-    document.getElementById("stat-dict").textContent = `${dictionary.length} слов в словаре`;
+    document.getElementById("stat-phrases").textContent = phrases.length;
+    document.getElementById("stat-dict").textContent = dictionary.length;
 
     function showToast(text) {
       const toast = document.getElementById("toast");
@@ -317,7 +497,7 @@
     function playAudio(src) {
       if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
       currentAudio = new Audio(src);
-      currentAudio.play().catch(() => showToast("Озвучка ещё не добавлена: " + src));
+      currentAudio.play().catch(() => showToast("Озвучка ещё не добавлена"));
     }
 
     function toggleFav(id) {
@@ -336,9 +516,12 @@
           </div>
           <div class="georgian">${p.ge}</div>
           <div class="transcription">${p.tr}</div>
+          <div class="divider"></div>
           <div class="translation">${p.ru}</div>
-          ${p.note ? `<div class="note">${p.note}</div>` : ""}
-          <button class="audio-btn" onclick="playAudio('${p.audio}')"><span>▶</span> Слушать озвучку</button>
+          ${p.note ? `<div class="note">${p.note}</div>` : `<div style="margin-bottom:14px"></div>`}
+          <button class="audio-btn" onclick="playAudio('${p.audio}')">
+            <span class="play-circle">▶</span> Слушать озвучку
+          </button>
         </div>
       `;
     }
@@ -364,17 +547,10 @@
       box.innerHTML = filtered.map(createCardHTML).join("");
     }
 
-    function renderDictCategories() {
-      document.getElementById("dict-categories").innerHTML = dictCategories.map(cat =>
-        `<button class="chip ${cat === activeDictCat ? "active" : ""}" onclick="activeDictCat='${cat}';renderDictCategories();renderDict();">${cat}</button>`
-      ).join("");
-    }
-
     function renderDict() {
       const q = dictSearchQuery.toLowerCase().trim();
       const filtered = dictionary.filter(d =>
-        (activeDictCat === "Все" || d.cat === activeDictCat) &&
-        (!q || d.ru.toLowerCase().includes(q) || d.ge.toLowerCase().includes(q) || d.tr.toLowerCase().includes(q))
+        !q || d.ru.toLowerCase().includes(q) || d.ge.toLowerCase().includes(q) || d.tr.toLowerCase().includes(q)
       );
       const box = document.getElementById("dict-list");
       if (!filtered.length) {
@@ -384,10 +560,7 @@
       }
       box.innerHTML = filtered.map(d => `
         <div class="dict-item">
-          <div>
-            <div class="dict-ru">${d.ru}</div>
-            <div class="dict-cat">${d.cat}</div>
-          </div>
+          <div class="dict-ru">${d.ru}</div>
           <div class="dict-ge-wrap">
             <div class="dict-ge">${d.ge}</div>
             <div class="dict-tr">${d.tr}</div>
@@ -426,7 +599,6 @@
 
     renderCategories();
     renderCards();
-    renderDictCategories();
     renderDict();
     renderDaily();
   </script>
