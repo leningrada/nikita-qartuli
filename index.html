@@ -358,9 +358,7 @@
         <input type="text" id="search-input" placeholder="Найти фразу..." />
       </div>
       <div class="categories" id="categories"></div>
-      <div class="card-list" id="cards">
-        <div class="empty">Загружаю фразы из таблицы...</div>
-      </div>
+      <div class="card-list" id="cards"></div>
     </div>
 
     <div id="view-dict" style="display: none;">
@@ -396,93 +394,36 @@
       window.Telegram.WebApp.expand();
     }
 
-    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSgh3yeueQGHHsyirTUuOuNCzHea8rzvcLC8My1QORKoUuxdiCyIx4xWz_zKMKnuq9ky9-tFJMfDwYE/pub?output=csv";
+    // === ТВОИ ФРАЗЫ (просто копируй строку и меняй текст) ===
+    const phrases = [
+      { id: 1, category: "Вежливость", ge: "გამარჯობა!", tr: "гамарджОба!", ru: "Здравствуйте! / Привет!", note: "Универсальное приветствие", audio: "audio/gamarjoba.mp3" },
+      { id: 2, category: "Вежливость", ge: "მოგესალმებით!", tr: "могесалмЕбит!", ru: "Приветствую вас!", note: "Более вежливый вариант", audio: "audio/mogesalmebit.mp3" },
+      { id: 3, category: "Вежливость", ge: "დიდი მადლობა!", tr: "дИди мадлОба!", ru: "Большое спасибо!", note: "", audio: "audio/madloba.mp3" },
+      { id: 4, category: "Вежливость", ge: "უკაცრავად, ვერ დამეხმარებით?", tr: "укацрАвад, вер дамехмарЕбит?", ru: "Извините, можете мне помочь?", note: "", audio: "audio/help.mp3" },
+      { id: 5, category: "Вежливость", ge: "ნახვამდის!", tr: "нахвАмдис!", ru: "До свидания!", note: "", audio: "audio/nakhvamdis.mp3" },
+      { id: 6, category: "Бабунское", ge: "შენი დედა შევეცი!", tr: "шЕни дЕда шевЕци!", ru: "Крепкое выражение", note: "То, чему не научит никто", audio: "" }
+    ];
 
-    let phrases = [];
-    let categories = ["Все"];
+    // === ТВОЙ СЛОВАРЬ ===
+    const dictionary = [
+      { ru: "Да", ge: "კი / დიახ", tr: "ки / дИах" },
+      { ru: "Нет", ge: "არა", tr: "Ара" },
+      { ru: "Спасибо", ge: "მადლობა", tr: "мадлОба" },
+      { ru: "Пожалуйста (просьба)", ge: "თუ შეიძლება", tr: "ту шеицлЕба" },
+      { ru: "Пожалуйста (в ответ)", ge: "არაფრის", tr: "арафрИс" },
+      { ru: "Извините", ge: "უკაცრავად / ბოდიში", tr: "укацрАвад / бодИши" },
+      { ru: "Хорошо", ge: "კარგი", tr: "кАрги" },
+      { ru: "Не понимаю", ge: "ვერ გავიგე", tr: "вер гавИге" },
+      { ru: "Простите", ge: "მაპატიეთ", tr: "мапатИет" },
+      { ru: "Мир", ge: "მშვიდობა", tr: "мшвидОба" }
+    ];
+
+    const categories = ["Все", ...new Set(phrases.map(p => p.category))];
     let activeCategory = "Все";
     let searchQuery = "";
     let dictSearchQuery = "";
     let favs = JSON.parse(localStorage.getItem("nikita_favs") || "[]");
     let currentAudio = null;
-
-    function parseCSV(text) {
-      const rows = [];
-      let row = [];
-      let val = "";
-      let inQuotes = false;
-
-      for (let i = 0; i < text.length; i++) {
-        const c = text[i];
-        const next = text[i + 1];
-        if (c === '"' && inQuotes && next === '"') {
-          val += '"'; i++;
-        } else if (c === '"') {
-          inQuotes = !inQuotes;
-        } else if (c === ',' && !inQuotes) {
-          row.push(val.trim()); val = "";
-        } else if ((c === '\r' || c === '\n') && !inQuotes) {
-          if (c === '\r' && next === '\n') i++;
-          row.push(val.trim());
-          if (row.some(cell => cell !== "")) rows.push(row);
-          row = []; val = "";
-        } else {
-          val += c;
-        }
-      }
-      if (val !== "" || row.length > 0) {
-        row.push(val.trim());
-        if (row.some(cell => cell !== "")) rows.push(row);
-      }
-      return rows;
-    }
-
-    async function loadFromSheet() {
-      const urls = [
-        SHEET_CSV_URL,
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(SHEET_CSV_URL)}`
-      ];
-
-      for (const url of urls) {
-        try {
-          const res = await fetch(url);
-          if (!res.ok) continue;
-          const csvText = await res.text();
-          if (!csvText || csvText.trim().startsWith("<!DOCTYPE")) continue;
-
-          const rows = parseCSV(csvText);
-          const dataRows = rows.slice(1);
-          phrases = dataRows
-            .filter(r => r[1] || r[3])
-            .map((r, idx) => ({
-              id: idx + 1,
-              category: r[0] || "Разное",
-              ge: r[1] || "",
-              tr: r[2] || "",
-              ru: r[3] || "",
-              note: r[4] || "",
-              audio: r[5] || ""
-            }));
-
-          if (phrases.length > 0) {
-            categories = ["Все", ...new Set(phrases.map(p => p.category))];
-            if (!categories.includes(activeCategory)) activeCategory = "Все";
-
-            renderCategories();
-            renderCards();
-            renderDict();
-            renderDaily();
-            renderFavs();
-            return;
-          }
-        } catch (e) {
-          // Пробуем следующий URL из списка
-        }
-      }
-
-      document.getElementById("cards").innerHTML =
-        `<div class="empty">Не удалось загрузить Google Таблицу.<br>Проверь интернет и попробуй обновить страницу.</div>`;
-    }
 
     function showToast(text) {
       const toast = document.getElementById("toast");
@@ -537,10 +478,6 @@
         (!q || p.ge.toLowerCase().includes(q) || p.tr.toLowerCase().includes(q) || p.ru.toLowerCase().includes(q))
       );
       const box = document.getElementById("cards");
-      if (!phrases.length) {
-        box.innerHTML = `<div class="empty">В таблице пока нет фраз.</div>`;
-        return;
-      }
       if (!filtered.length) {
         const gUrl = `https://translate.google.com/?sl=ru&tl=ka&text=${encodeURIComponent(searchQuery)}&op=translate`;
         box.innerHTML = `<div class="empty">В карточках не нашлось<br><a class="translate-link" href="${gUrl}" target="_blank">Найти в Google Переводчике</a></div>`;
@@ -551,7 +488,7 @@
 
     function renderDict() {
       const q = dictSearchQuery.toLowerCase().trim();
-      const filtered = phrases.filter(d =>
+      const filtered = dictionary.filter(d =>
         !q || d.ru.toLowerCase().includes(q) || d.ge.toLowerCase().includes(q) || d.tr.toLowerCase().includes(q)
       );
       const box = document.getElementById("dict-list");
@@ -572,10 +509,6 @@
     }
 
     function renderDaily() {
-      if (!phrases.length) {
-        document.getElementById("daily-card").innerHTML = `<div class="empty">Загрузка...</div>`;
-        return;
-      }
       const dayIndex = new Date().getDate() % phrases.length;
       document.getElementById("daily-card").innerHTML = createCardHTML(phrases[dayIndex]);
     }
@@ -603,7 +536,10 @@
       });
     });
 
-    loadFromSheet();
+    renderCategories();
+    renderCards();
+    renderDict();
+    renderDaily();
   </script>
 </body>
 </html>
