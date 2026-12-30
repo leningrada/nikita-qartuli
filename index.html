@@ -185,4 +185,449 @@
 
     .audio-btn, .primary-btn {
       width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
-      background: rgba(16, 185, 129, 0.12); color: var(--emerald
+      background: rgba(16, 185, 129, 0.12); color: var(--emerald-bright);
+      border: 1px solid var(--border-emerald); border-radius: 13px;
+      padding: 10px 16px; font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--emerald-bright) 0%, var(--emerald) 100%);
+      color: #032016; border: none; font-weight: 800; margin-bottom: 10px;
+    }
+
+    .play-circle {
+      width: 21px; height: 21px; border-radius: 50%; background: var(--emerald-bright);
+      color: #032016; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 9px; padding-left: 2px;
+    }
+
+    .lang-switch { display: flex; gap: 8px; margin-bottom: 12px; }
+    .lang-switch button {
+      flex: 1; background: var(--surface); color: var(--text-muted); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .lang-switch button.active { background: var(--emerald-soft); color: var(--emerald-bright); border-color: var(--border-emerald); }
+
+    .translate-link {
+      display: inline-block; margin-top: 10px;
+      background: linear-gradient(135deg, #f3d293 0%, var(--gold) 100%);
+      color: #241906; text-decoration: none; font-weight: 800; font-size: 14px;
+      padding: 12px 20px; border-radius: 13px; text-align: center; width: 100%;
+    }
+
+    .empty { text-align: center; padding: 36px 18px; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+    .section-label { font-size: 12px; color: var(--gold); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+
+    .bottom-nav {
+      position: fixed; bottom: 8px; left: 12px; right: 12px; max-width: 476px; margin: 0 auto;
+      background: var(--nav-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--nav-border); border-radius: 18px; display: flex;
+      justify-content: space-around; padding: 5px 4px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      z-index: 10; transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .bottom-nav.hidden { transform: translateY(120%); opacity: 0; pointer-events: none; }
+
+    .nav-item {
+      background: transparent; border: none; color: var(--nav-text); display: flex;
+      flex-direction: column; align-items: center; gap: 2px; font-family: inherit;
+      font-size: 10px; font-weight: 700; cursor: pointer; padding: 6px 12px; border-radius: 12px;
+    }
+    .nav-item.active { color: var(--nav-active-text); background: var(--nav-active-bg); }
+    .nav-icon { font-size: 16px; line-height: 1; }
+
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-20px);
+      background: #142222; color: var(--text-main); border: 1px solid var(--emerald-bright);
+      padding: 11px 18px; border-radius: 14px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 20; white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="hero-wrap">
+    <img src="cover.jpg" alt="Сборник фраз для бабунов" />
+  </div>
+
+  <div class="container" id="main-app">
+    <div id="view-topics">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Найти фразу..." />
+      </div>
+      <div class="categories" id="categories"></div>
+      <div class="card-list" id="cards"></div>
+    </div>
+
+    <div id="view-translate" style="display: none;">
+      <div class="section-label">Переводчик</div>
+      <div class="translator-box">
+        <div class="lang-switch">
+          <button id="lang-ru-ka" class="active" onclick="setLangPair('ru|ka')">🇷🇺 → 🇬🇪 Русский</button>
+          <button id="lang-ka-ru" onclick="setLangPair('ka|ru')">🇬🇪 → 🇷🇺 Грузинский</button>
+        </div>
+        <textarea id="tr-input" placeholder="Введи слово или фразу..."></textarea>
+        <button class="primary-btn" onclick="runLiveTranslate()">Перевести здесь</button>
+        <div id="tr-result" class="card" style="display:none; margin-bottom: 10px;"></div>
+        <a id="google-tr-link" class="translate-link" href="https://translate.google.com/?sl=ru&tl=ka&op=translate" target="_blank">Открыть в Google Переводчике</a>
+      </div>
+    </div>
+
+    <div id="view-daily" style="display: none;">
+      <div class="section-label">Фраза дня</div>
+      <div id="daily-card"></div>
+    </div>
+
+    <div id="view-fav" style="display: none;">
+      <div class="section-label">Сохранённые фразы</div>
+      <div class="card-list" id="fav-cards"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="topics"><span class="nav-icon">📚</span><span>Темы</span></button>
+    <button class="nav-item" data-tab="translate"><span class="nav-icon">🌐</span><span>Перевод</span></button>
+    <button class="nav-item" data-tab="daily"><span class="nav-icon">✨</span><span>Сегодня</span></button>
+    <button class="nav-item" data-tab="fav"><span class="nav-icon">★</span><span>Избранное</span></button>
+  </nav>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    // === СБОРНИК ФРАЗ (мат строго в "Бабунском") ===
+    const phrases = [
+      // БАБУНСКОЕ
+      { id: 1, category: "Бабунское", ge: "შენი დედა შევეცი!", tr: "шени деда шевеци!", ru: "Еб твою мать", note: "", audio: "" },
+      { id: 2, category: "Бабунское", ge: "მაგას დედას ვუტირებ", tr: "магас дедас вутиреб", ru: "Я покажу ему! (досл. очень грубо)", note: "Нанесу непоправимый урон", audio: "" },
+      { id: 3, category: "Бабунское", ge: "რა თქვი, შე მუტელო?", tr: "ра ткви, ше мутело?", ru: "Что ты сказал, п***а ты такая?", note: "Жёсткое оскорбление", audio: "" },
+      { id: 4, category: "Бабунское", ge: "ბოზიშვილი ვიყო, თუ მე ეს არ გავაკეთო!", tr: "бозишвили вико, ту ме ес ар гавакето!", ru: "Да чтоб меня, если я это не сделаю!", note: "Клятва / честное слово (досл. пусть я буду сыном проститутки)", audio: "" },
+      { id: 5, category: "Бабунское", ge: "მაგარია, ბოზიშვილი!", tr: "магариа, бозишвили!", ru: "Какой ох*енный / ох*енная!", note: "О неодушевлённом", audio: "" },
+      { id: 6, category: "Бабунское", ge: "ყლეზე მკიდია ვინ ხარ, გააჯვი!", tr: "клезе мкидиа вин хар, гааджви!", ru: "Мне пох*й, кто ты, уё*ывай!", note: "Без цензуры", audio: "" },
+      { id: 7, category: "Бабунское", ge: "ყლეზე მკიდია რას ფიქრობთ", tr: "клезе мкидиа рас пикробт", ru: "Мне пофиг на то, что вы думаете", note: "Без цензуры", audio: "" },
+      { id: 8, category: "Бабунское", ge: "იცი რას გიზამ, შე ყლეო?", tr: "ици рас гизам, ше клео?", ru: "Знаешь, что с тобой сделаю, ты, уё*ок?", note: "Без цензуры", audio: "" },
+      { id: 9, category: "Бабунское", ge: "მოკეტე, შე ნაბიჭვარო!", tr: "мокете, ше набичваро!", ru: "Заткнись, негодяй!", note: "", audio: "" },
+      { id: 10, category: "Бабунское", ge: "ამის დედაც!", tr: "амис дедац!", ru: "Давай, мать его / чёрт возьми!", note: "", audio: "" },
+      { id: 11, category: "Бабунское", ge: "ძუკნა!", tr: "дзукна!", ru: "Идиотка / сучка!", note: "", audio: "" },
+
+      // ОБЩЕНИЕ: Приветствие
+      { id: 12, category: "Приветствие", ge: "გამარჯობა!", tr: "гамарджоба!", ru: "Здравствуйте! / Привет!", note: "", audio: "audio/gamarjoba.mp3" },
+      { id: 13, category: "Приветствие", ge: "მოგესალმებით!", tr: "могесалмебит!", ru: "Приветствую / приветствуем вас!", note: "Вежливый вариант", audio: "audio/mogesalmebit.mp3" },
+      { id: 14, category: "Приветствие", ge: "დილა / დღე / საღამო მშვიდობისა!", tr: "дила / дге / сагамо мшвидобиса!", ru: "Доброе утро / день / вечер!", note: "", audio: "" },
+      { id: 15, category: "Приветствие", ge: "სალამი!", tr: "салами!", ru: "Привет!", note: "", audio: "" },
+      { id: 16, category: "Приветствие", ge: "პრივეტ!", tr: "привет!", ru: "Привет!", note: "Разговорный вариант", audio: "" },
+
+      // ОБЩЕНИЕ: Сожаление
+      { id: 17, category: "Сожаление", ge: "ვწუხვარ", tr: "вцухвар", ru: "Сожалею", note: "", audio: "" },
+      { id: 18, category: "Сожаление", ge: "ბოდიში დაგვიანებისთვის!", tr: "бодиши дагвианебиствис!", ru: "Прошу прощения за опоздание!", note: "", audio: "" },
+      { id: 19, category: "Сожаление", ge: "უხეშად გამომივიდა", tr: "ухешад гамомивида", ru: "Грубо было с моей стороны", note: "Досл.: грубо вышло", audio: "" },
+      { id: 20, category: "Сожаление", ge: "შემთხვევით მოხდა!", tr: "шемтхвевит мохда!", ru: "Случайно так вышло!", note: "", audio: "" },
+      { id: 21, category: "Сожаление", ge: "მაპატიე", tr: "мапатие", ru: "Прости меня", note: "", audio: "" },
+
+      // ГОРОД И ДЕЛА: С незнакомцем
+      { id: 22, category: "С незнакомцем", ge: "უკაცრავად, რომელი საათია?", tr: "укацравад, ромели саатиа?", ru: "Извините, не подскажете, который час?", note: "", audio: "" },
+      { id: 23, category: "С незнакомцем", ge: "ვერ დამეხმარებით?", tr: "вер дамехмаребит?", ru: "Можете мне помочь?", note: "", audio: "audio/help.mp3" },
+      { id: 24, category: "С незнакомцем", ge: "ხომ არ იცით, სად არის ეს მაღაზია?", tr: "хом ар ицит, сад арис ес магазия?", ru: "Не знаете ли, где этот магазин?", note: "", audio: "" },
+      { id: 25, category: "С незнакомцем", ge: "შეიძლება რაღაც გთხოვოთ?", tr: "шеидзлеба рагац гтховот?", ru: "Могу ли я вас кое о чём попросить?", note: "", audio: "" },
+      { id: 26, category: "С незнакомцем", ge: "ძალიან ნაცნობი სახე გაქვთ!", tr: "дзалиан нацноби сахе гаквт!", ru: "У вас очень знакомое лицо!", note: "", audio: "" },
+      { id: 27, category: "С незнакомцем", ge: "სწორად ხომ გავიგე თქვენი სახელი?", tr: "сцорад хом гавиге тквени сахели?", ru: "Я правильно понял(а) ваше имя?", note: "", audio: "" },
+
+      // ОБЩЕНИЕ: Начало беседы
+      { id: 28, category: "Начало беседы", ge: "როგორ ბრძანდებით?", tr: "рогор брдзандебит?", ru: "Как поживаете?", note: "Очень вежливо", audio: "" },
+      { id: 29, category: "Начало беседы", ge: "როგორ გიკითხოთ?", tr: "рогор гикитхот?", ru: "Как поживаете?", note: "Досл.: как вас спрашивать?", audio: "" },
+      { id: 30, category: "Начало беседы", ge: "ყველაფერი კარგად გაქვთ?", tr: "квелапери каргад гаквт?", ru: "Всё ли хорошо у вас?", note: "", audio: "" },
+      { id: 31, category: "Начало беседы", ge: "რამდენი ხანია არ მინახავხარ!", tr: "рамдени ханиа ар минахавхар!", ru: "Сколько не виделись!", note: "", audio: "" },
+      { id: 32, category: "Начало беседы", ge: "სად დაიკარგე?!", tr: "сад даикарге?!", ru: "Куда ты пропал(а)?!", note: "", audio: "" },
+      { id: 33, category: "Начало беседы", ge: "როგორ გამიხარდა შენი ნახვა!", tr: "рогор гамихарда шени нахва!", ru: "Как я рад(а) тебя видеть!", note: "", audio: "" },
+
+      // ОБЩЕНИЕ: Знакомства
+      { id: 34, category: "Знакомства", ge: "რა გქვიათ? / რა გქვია?", tr: "ра гквиат? / ра гквиа?", ru: "Как вас зовут? / Как тебя зовут?", note: "", audio: "" },
+      { id: 35, category: "Знакомства", ge: "მე ... მქვია, თქვენ / შენ?", tr: "ме ... мквиа, тквен / шен?", ru: "Меня зовут ..., а вас / а тебя?", note: "", audio: "" },
+      { id: 36, category: "Знакомства", ge: "ლამაზი სახელია", tr: "ламази сахелиа", ru: "Красивое имя", note: "", audio: "" },
+      { id: 37, category: "Знакомства", ge: "უჩვეულო სახელია", tr: "учвеуло сахелиа", ru: "Необычное имя", note: "", audio: "" },
+      { id: 38, category: "Знакомства", ge: "ძალიან სასიამოვნოა!", tr: "дзалиан сасиамовноа!", ru: "Очень приятно!", note: "", audio: "" },
+      { id: 39, category: "Знакомства", ge: "ჩემთვისაც!", tr: "чемтвисац!", ru: "И мне!", note: "", audio: "" },
+      { id: 40, category: "Знакомства", ge: "საიდან ხართ? / საიდან ხარ?", tr: "саидан харт? / саидан хар?", ru: "Откуда вы? / Откуда ты?", note: "", audio: "" },
+      { id: 41, category: "Знакомства", ge: "მე საქართველოდან ვარ, შენ?", tr: "ме сакартвелодан вар, шен?", ru: "Я из Грузии, а ты?", note: "", audio: "" },
+      { id: 42, category: "Знакомства", ge: "გამოიცანი!", tr: "гамоицани!", ru: "Угадай!", note: "", audio: "" },
+      { id: 43, category: "Знакомства", ge: "შეიძლება ყავაზე დაგპატიჟო?", tr: "шеидзлеба кавазе дагпатижо?", ru: "Можно тебя пригласить на кофе?", note: "", audio: "" },
+      { id: 44, category: "Знакомства", ge: "შეიძლება სადილზე / ვახშამზე დაგპატიჟო?", tr: "шеидзлеба садилзе / вахшамзе дагпатижо?", ru: "Можно тебя пригласить на обед / ужин?", note: "", audio: "" },
+      { id: 45, category: "Знакомства", ge: "სიამოვნებით!", tr: "сиамовнебит!", ru: "С удовольствием!", note: "", audio: "" },
+      { id: 46, category: "Знакомства", ge: "ხშირად დადიხართ ამ ადგილას?", tr: "хширад дадихарт ам адгилас?", ru: "Часто ходите в это место?", note: "", audio: "" },
+      { id: 47, category: "Знакомства", ge: "კი, ძალიან ხშირად!", tr: "ки, дзалиан хширад!", ru: "Да, очень часто!", note: "", audio: "" },
+      { id: 48, category: "Знакомства", ge: "არა, იშვიათად", tr: "ара, ишвиатад", ru: "Нет, редко", note: "", audio: "" },
+      { id: 49, category: "Знакомства", ge: "სხვათა შორის, პირველად", tr: "схвата шорис, пирвелад", ru: "Между прочим, впервые", note: "", audio: "" },
+      { id: 50, category: "Знакомства", ge: "ინსტაგრამზე როგორ გიპოვო?", tr: "инстаграмзе рогор гипово?", ru: "Как найти тебя в Инстаграм?", note: "", audio: "" },
+      { id: 51, category: "Знакомства", ge: "შეიძლება შენი ნომერი ავიღო?", tr: "шеидзлеба шени номери авиго?", ru: "Можно мне твой номер взять?", note: "", audio: "" },
+
+      // ОБЩЕНИЕ: Комплименты
+      { id: 52, category: "Комплименты", ge: "არაჩვეულებრივად გამოიყურებით!", tr: "арачвеулебривад гамоикуребит!", ru: "Необычайно выглядите (неотразимо)!", note: "", audio: "" },
+      { id: 53, category: "Комплименты", ge: "თქვენი ხმით ვიხიბლები!", tr: "тквени хмит вихиблеби!", ru: "Я очарован(а) вашим голосом!", note: "", audio: "" },
+      { id: 54, category: "Комплименты", ge: "მომწონს თქვენი მსჯელობა!", tr: "момцонс тквени мсджелоба!", ru: "Мне нравится ваше рассуждение!", note: "", audio: "" },
+      { id: 55, category: "Комплименты", ge: "ძალიან მომწონს შენი ლუქი დღეს!", tr: "дзалиан момцонс шени луки дгес!", ru: "Мне очень нравится твой лук сегодня!", note: "", audio: "" },
+      { id: 56, category: "Комплименты", ge: "როგორც ყოველთვის, კარგად გამოიყურები!", tr: "рогорц ковелтвис, каргад гамоикуреби!", ru: "Как всегда, отлично выглядишь!", note: "", audio: "" },
+      { id: 57, category: "Комплименты", ge: "რა საყვარელი გყავთ!", tr: "ра сакварели гкавт!", ru: "Какой он/она у вас милый!", note: "", audio: "" },
+      { id: 58, category: "Комплименты", ge: "მადლობა თბილი სიტყვებისთვის", tr: "мадлоба тбили ситквебиствис", ru: "Спасибо за тёплые слова", note: "", audio: "" },
+
+      // ОБЩЕНИЕ: С друзьями
+      { id: 59, category: "С друзьями", ge: "რას შვრები?", tr: "рас швреби?", ru: "Чё делаешь? / Чем занимаешься?", note: "", audio: "" },
+      { id: 60, category: "С друзьями", ge: "ვმუშაობ მთელი დღე", tr: "вмушаоб мтели дге", ru: "Работаю весь день", note: "", audio: "" },
+      { id: 61, category: "С друзьями", ge: "გადმოგირეკავ, კარგი?", tr: "гадмогирекав, карги?", ru: "Перезвоню, хорошо?", note: "", audio: "" },
+      { id: 62, category: "С друзьями", ge: "რა გჭირს?", tr: "ра гчирс?", ru: "Что с тобой?", note: "", audio: "" },
+      { id: 63, category: "С друзьями", ge: "მოხდა რამე?", tr: "мохда раме?", ru: "Случилось что-нибудь?", note: "", audio: "" },
+      { id: 64, category: "С друзьями", ge: "მერე მოგიყვები", tr: "мере могиквеби", ru: "Потом расскажу тебе", note: "", audio: "" },
+      { id: 65, category: "С друзьями", ge: "ტვინი შეჭამა ჩემმა უფროსმა", tr: "твини шечама чемма упросма", ru: "Задолбал мой начальник", note: "Досл.: съел мозги", audio: "" },
+      { id: 66, category: "С друзьями", ge: "წამოხვალ დღეს კინოში?", tr: "цамохвал дгес киноши?", ru: "Пойдёшь сегодня в кино?", note: "", audio: "" },
+      { id: 67, category: "С друзьями", ge: "ეს დღეები სულ დაკავებული ვარ", tr: "ес дгееби сул дакавебули вар", ru: "Эти дни всё время занят(а)", note: "", audio: "" },
+      { id: 68, category: "С друзьями", ge: "როგორ მიშლის ნერვებს, რა!", tr: "рогор мишлис нервебс, ра!", ru: "Как треплет мне нервы!", note: "", audio: "" },
+      { id: 69, category: "С друзьями", ge: "კარგი რა, დაიკიდე", tr: "карги ра, даикиде", ru: "Да ладно, забей", note: "", audio: "" },
+      { id: 70, category: "С друзьями", ge: "რის ან ვის გამო იშლი ნერვებს?", tr: "рис ан вис гамо ишли нервебс?", ru: "Из-за чего или кого треплешь себе нервы?", note: "", audio: "" },
+      { id: 71, category: "С друзьями", ge: "სახლში დავრჩები დღეს", tr: "сахлши даврчеби дгес", ru: "Дома останусь сегодня", note: "", audio: "" },
+      { id: 72, category: "С друзьями", ge: "გაგიჟდი?!", tr: "гагижди?!", ru: "Ты с ума сошёл / сошла?!", note: "", audio: "" },
+      { id: 73, category: "С друзьями", ge: "შეუძლებელია!", tr: "шеудзлебелиа!", ru: "Да не может быть!", note: "", audio: "" },
+      { id: 74, category: "С друзьями", ge: "მიდი, მიდი!", tr: "миди, миди!", ru: "Ну давай! Дерзай!", note: "", audio: "" },
+
+      // ОБЩЕНИЕ: Междометия
+      { id: 75, category: "Междометия", ge: "ნუ იტყვი!", tr: "ну иткви!", ru: "И не говори!", note: "", audio: "" },
+      { id: 76, category: "Междометия", ge: "უი მე, სულ ასე როგორ წუწუნებ!", tr: "уи ме, сул асе рогор цуцунеб!", ru: "Да постоянно как так ворчишь!", note: "", audio: "" },
+      { id: 77, category: "Междометия", ge: "ვა, ეს ვინ მოსულა!", tr: "ва, ес вин мосула!", ru: "Ооо, это кто пришёл!", note: "", audio: "" },
+
+      // ЕДА И ПОКУПКИ: Шоппинг
+      { id: 78, category: "Шоппинг", ge: "არა, მადლობა, უბრალოდ ვათვალიერებ!", tr: "ара, мадлоба, убралод ватвалиереб!", ru: "Нет, спасибо, просто смотрю!", note: "", audio: "" },
+      { id: 79, category: "Шоппинг", ge: "როგორი სტილის?", tr: "рогори стилис?", ru: "Какого стиля?", note: "", audio: "" },
+      { id: 80, category: "Шоппинг", ge: "კლასიკური / თავისუფალი / სპორტული", tr: "класикури / тависупали / спортули", ru: "Классический / свободный / спортивный", note: "", audio: "" },
+      { id: 81, category: "Шоппинг", ge: "რომელ ფილიალში გნებავთ მიღება?", tr: "ромел пилиалши гнебавт мигеба?", ru: "В каком филиале желаете получить?", note: "", audio: "" },
+      { id: 82, category: "Шоппинг", ge: "ჩეკის გარეშე ვერ დავიბრუნებთ", tr: "чекис гареше вер давибрунебт", ru: "Без чека не сможем вернуть", note: "", audio: "" },
+      { id: 83, category: "Шоппинг", ge: "სად არის გასახდელი?", tr: "сад арис гасахдели?", ru: "Где примерочная?", note: "", audio: "" },
+      { id: 84, category: "Шоппинг", ge: "ასეთივე, ოღონდ M ზომა თუ გაქვთ?", tr: "асетиве, огонд M зома ту гаквт?", ru: "Такой же, но размер M есть у вас?", note: "", audio: "" },
+
+      // ЕДА И ПОКУПКИ: В продуктовом
+      { id: 85, category: "В продуктовом", ge: "რა ღირს?", tr: "ра гирс?", ru: "Сколько это стоит?", note: "", audio: "" },
+      { id: 86, category: "В продуктовом", ge: "პარკი გნებავთ?", tr: "парки гнебавт?", ru: "Пакет желаете?", note: "", audio: "" },
+      { id: 87, category: "В продуктовом", ge: "ბარათით / ნაღდით", tr: "баратит / нагдит", ru: "Картой / наличными", note: "", audio: "" },
+      { id: 88, category: "В продуктовом", ge: "რომელ კონტეინერში გნებავთ?", tr: "ромел контеинерши гнебавт?", ru: "В какой контейнер желаете?", note: "", audio: "" },
+      { id: 89, category: "В продуктовом", ge: "დღევანდელია თუ როდინდელი?", tr: "дгеванделиа ту родиндели?", ru: "Сегодняшний или когдашний?", note: "", audio: "" },
+      { id: 90, category: "В продуктовом", ge: "ამიწონეთ, თუ შეიძლება", tr: "амицонет, ту шеидзлеба", ru: "Взвесьте мне, пожалуйста", note: "", audio: "" },
+
+      // ЕДА И ПОКУПКИ: В ресторане
+      { id: 100, category: "В ресторане", ge: "ყველა კერძი ძალიან გემრიელი გვაქვს", tr: "квела кердзи дзалиан гемриели гваквс", ru: "Все блюда у нас очень вкусные", note: "", audio: "" },
+      { id: 101, category: "В ресторане", ge: "ჩვეულებრივი რძით თუ ალტერნატიულით?", tr: "чвеулебриви рдзит ту алтернатиулит?", ru: "На обычном или альтернативном молоке?", note: "", audio: "" },
+      { id: 102, category: "В ресторане", ge: "არა, ძროხის ულაქტოზო თუ გაქვთ?", tr: "ара, дзрохис улактозо ту гаквт?", ru: "Нет, коровье безлактозное есть?", note: "", audio: "" },
+      { id: 103, category: "В ресторане", ge: "დესერტი ახლა გნებავთ თუ შემდგომ?", tr: "десерти ахла гнебавт ту шемдгом?", ru: "Десерт сейчас желаете или после?", note: "", audio: "" },
+      { id: 104, category: "В ресторане", ge: "მოდი დაველოდოთ, არ გვეჩქარება", tr: "моди давелодот, ар гвечкареба", ru: "Давай подождём, мы не спешим", note: "", audio: "" },
+      { id: 105, category: "В ресторане", ge: "ეს კოქტეილი რომელ ალკოჰოლზეა?", tr: "ес коктеили ромел алкохолзеа?", ru: "Этот коктейль на каком алкоголе?", note: "", audio: "" },
+      { id: 106, category: "В ресторане", ge: "ძალიან დიდხანს ველოდებოდით შეკვეთას", tr: "дзалиан дидханс велодебодит шекветас", ru: "Очень долго ждали заказ", note: "", audio: "" },
+      { id: 107, category: "В ресторане", ge: "ანგარიში, თუ შეიძლება", tr: "ангариши, ту шеидзлеба", ru: "Счёт, пожалуйста", note: "", audio: "" },
+      { id: 108, category: "В ресторане", ge: "სად არის ტუალეტი?", tr: "сад арис туалети?", ru: "Где туалет?", note: "Прямо и направо", audio: "" },
+      { id: 109, category: "В ресторане", ge: "ვის სახელზე?", tr: "вис сахелзе?", ru: "На чьё имя?", note: "При бронировании столика", audio: "" },
+      { id: 110, category: "В ресторане", ge: "კარგ დღეს გისურვებთ", tr: "карг дгес гисурвебт", ru: "Хорошего дня желаем вам", note: "", audio: "" },
+
+      // ГОРОД И ДЕЛА: В транспорте
+      { id: 111, category: "В транспорте", ge: "ეს მიდის საბურთალოზე?", tr: "ес мидис сабурталозе?", ru: "Этот (автобус) едет на Сабуртало?", note: "", audio: "" },
+      { id: 112, category: "В транспорте", ge: "აქ გამიჩერეთ, თუ შეიძლება", tr: "ак гамичерет, ту шеидзлеба", ru: "Здесь остановите, пожалуйста", note: "", audio: "" },
+      { id: 113, category: "В транспорте", ge: "შემდეგზე ჩადიხართ?", tr: "шемдегзе чадихарт?", ru: "На следующей выходите?", note: "", audio: "" },
+      { id: 114, category: "В транспорте", ge: "ბარათი მიადეთ", tr: "барати миадет", ru: "Приложите карту", note: "", audio: "" },
+
+      // ГОРОД И ДЕЛА: В Юстиции
+      { id: 115, category: "В Юстиции", ge: "ხელი მოაწერეთ აქ", tr: "хели моацерет ак", ru: "Подпишите здесь", note: "", audio: "" },
+      { id: 116, category: "В Юстиции", ge: "პასპორტის აღებად მოვედი", tr: "паспортис агебад моведи", ru: "Пришёл / пришла забрать паспорт", note: "", audio: "" },
+      { id: 117, category: "В Юстиции", ge: "ორიგინალი თუ ასლი?", tr: "оригинали ту асли?", ru: "Оригинал или копия?", note: "", audio: "" },
+      { id: 118, category: "В Юстиции", ge: "რამდენ ხანში გსურთ მიღება?", tr: "рамден ханши гсурт мигеба?", ru: "Через сколько желаете получить?", note: "", audio: "" },
+
+      // ГОРОД И ДЕЛА: В банке
+      { id: 119, category: "В банке", ge: "ანგარიშის გახსნა მინდა", tr: "ангаришис гахсна минда", ru: "Хочу открыть счёт", note: "", audio: "" },
+      { id: 120, category: "В банке", ge: "ფიზიკურ თუ იურიდიულ პირზე?", tr: "пизикур ту иуридиул пирзе?", ru: "На физическое или юридическое лицо?", note: "", audio: "" },
+      { id: 121, category: "В банке", ge: "სად არის უახლოესი ბანკომატი?", tr: "сад арис уахлоэси банкомати?", ru: "Где ближайший банкомат?", note: "", audio: "" },
+      { id: 122, category: "В банке", ge: "ბარათი დავკარგე", tr: "барати давкаге", ru: "Карту потерял(а)", note: "", audio: "" },
+
+      // ЕДА И ПОКУПКИ: Доставка
+      { id: 123, category: "Доставка", ge: "ჩემს შეკვეთას პროდუქტი აკლია", tr: "чемс шекветас продукти аклиа", ru: "В моём заказе не хватает продукта", note: "", audio: "" },
+      { id: 124, category: "Доставка", ge: "პროდუქტი ცუდ მდგომარეობაშია", tr: "продукти цуд мдгомареобашиа", ru: "Продукт в плохом состоянии", note: "", audio: "" },
+      { id: 125, category: "Доставка", ge: "ვადაგასული პროდუქტი მოვიდა", tr: "вадагасули продукти мовида", ru: "Просроченный продукт приехал", note: "", audio: "" },
+      { id: 126, category: "Доставка", ge: "სხვა პროდუქტი მოვიდა", tr: "схва продукти мовида", ru: "Другой продукт приехал", note: "", audio: "" },
+      { id: 127, category: "Доставка", ge: "თანხა დაბრუნებულია ბალანსზე", tr: "танха дабрунебулиа балансзе", ru: "Сумма возвращена на баланс", note: "", audio: "" },
+
+      // КОНФЛИКТЫ (без мата)
+      { id: 128, category: "Конфликты", ge: "საკმარისია!", tr: "сакмарисиа!", ru: "Хватит! / Довольно!", note: "", audio: "" },
+      { id: 129, category: "Конфликты", ge: "რა სისულელეა!", tr: "ра сисулелеа!", ru: "Что за глупости!", note: "", audio: "" },
+      { id: 130, category: "Конфликты", ge: "თავი დამანებეთ!", tr: "тави даманебет!", ru: "Оставьте меня в покое!", note: "", audio: "" },
+      { id: 131, category: "Конфликты", ge: "პოლიციას გამოვიძახებ!", tr: "полициас гамовидзахеб!", ru: "Полицию вызову!", note: "", audio: "" },
+      { id: 132, category: "Конфликты", ge: "ვინ მოგცა ამის უფლება?!", tr: "вин могца амис уплеба?!", ru: "Кто тебе дал на это право?!", note: "", audio: "" },
+      { id: 133, category: "Конфликты", ge: "დამშვიდდით უკვე!", tr: "дамшвиддит укве!", ru: "Успокойтесь уже!", note: "", audio: "" },
+
+      // ОБЩЕНИЕ: Прощаемся
+      { id: 134, category: "Прощаемся", ge: "ნახვამდის!", tr: "нахвамдис!", ru: "До свидания!", note: "", audio: "audio/nakhvamdis.mp3" },
+      { id: 135, category: "Прощаемся", ge: "კარგად იყავით!", tr: "каргад икавит!", ru: "Всего хорошего вам!", note: "", audio: "" },
+      { id: 136, category: "Прощаемся", ge: "მალე შევხვდებით!", tr: "мале шевхвдебит!", ru: "До скорого!", note: "", audio: "" },
+      { id: 137, category: "Прощаемся", ge: "ხვალამდე!", tr: "хваламде!", ru: "До завтра!", note: "", audio: "" },
+      { id: 138, category: "Прощаемся", ge: "აბა, დროებით!", tr: "аба, дроебит!", ru: "Ну, пока / давай!", note: "", audio: "" }
+    ];
+
+    const categoryGroups = {
+      "Все": null,
+      "Бабунское": ["Бабунское"],
+      "Общение": ["Приветствие", "Сожаление", "Начало беседы", "Знакомства", "Комплименты", "С друзьями", "Междометия", "Прощаемся"],
+      "Еда и покупки": ["В ресторане", "В продуктовом", "Шоппинг", "Доставка"],
+      "Город и дела": ["С незнакомцем", "В транспорте", "В банке", "В Юстиции"],
+      "Конфликты": ["Конфликты"]
+    };
+
+    const categories = Object.keys(categoryGroups);
+
+    let activeCategory = "Все";
+    let searchQuery = "";
+    let currentLangPair = "ru|ka";
+    let favs = JSON.parse(localStorage.getItem("nikita_favs") || "[]");
+    let currentAudio = null;
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function playAudio(src) {
+      if (!src) { showToast("Озвучка ещё не добавлена"); return; }
+      if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+      currentAudio = new Audio(src);
+      currentAudio.play().catch(() => showToast("Озвучка ещё не добавлена"));
+    }
+
+    function toggleFav(id) {
+      favs = favs.includes(id) ? favs.filter(i => i !== id) : [...favs, id];
+      localStorage.setItem("nikita_favs", JSON.stringify(favs));
+      renderCards(); renderFavs(); renderDaily();
+    }
+
+    function setLangPair(pair) {
+      currentLangPair = pair;
+      document.getElementById("lang-ru-ka").classList.toggle("active", pair === "ru|ka");
+      document.getElementById("lang-ka-ru").classList.toggle("active", pair === "ka|ru");
+      updateGoogleLink();
+    }
+
+    function updateGoogleLink() {
+      const text = document.getElementById("tr-input").value.trim();
+      const [sl, tl] = currentLangPair.split("|");
+      document.getElementById("google-tr-link").href =
+        `https://translate.google.com/?sl=${sl}&tl=${tl}&text=${encodeURIComponent(text)}&op=translate`;
+    }
+
+    async function runLiveTranslate() {
+      const text = document.getElementById("tr-input").value.trim();
+      const box = document.getElementById("tr-result");
+      if (!text) { showToast("Введи текст для перевода"); return; }
+      updateGoogleLink();
+      box.style.display = "block";
+      box.innerHTML = `<div class="note" style="margin:0;">Перевожу...</div>`;
+      try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${currentLangPair}`);
+        const data = await res.json();
+        const translated = data?.responseData?.translatedText || "Не удалось перевести";
+        box.innerHTML = `<div class="georgian" style="margin-bottom:4px;">${translated}</div><div class="note" style="margin:0;">Если нужен более точный перевод — нажми кнопку Google Переводчика ниже.</div>`;
+      } catch (e) {
+        box.innerHTML = `<div class="note" style="margin:0;">Не удалось связаться с переводчиком. Открой в Google Переводчике ниже.</div>`;
+      }
+    }
+
+    function createCardHTML(p) {
+      const isFav = favs.includes(p.id);
+      const isBabun = p.category === "Бабунское";
+      return `
+        <div class="card ${isBabun ? "card-babun" : ""}">
+          <div class="card-top">
+            <span class="card-category ${isBabun ? "badge-gold" : ""}">${p.category}</span>
+            <button class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFav(${p.id})">${isFav ? "★" : "☆"}</button>
+          </div>
+          <div class="georgian">${p.ge}</div>
+          <div class="transcription">${p.tr}</div>
+          <div class="divider"></div>
+          <div class="translation">${p.ru}</div>
+          ${p.note ? `<div class="note">${p.note}</div>` : `<div style="margin-bottom:14px"></div>`}
+          <button class="audio-btn" onclick="playAudio('${p.audio}')">
+            <span class="play-circle">▶</span> Слушать озвучку
+          </button>
+        </div>
+      `;
+    }
+
+    function renderCategories() {
+      document.getElementById("categories").innerHTML = categories.map(cat =>
+        `<button class="chip ${cat === activeCategory ? "active" : ""}" data-cat="${cat}" onclick="activeCategory='${cat}';renderCategories();renderCards();">${cat}</button>`
+      ).join("");
+    }
+
+    function renderCards() {
+      const q = searchQuery.toLowerCase().trim();
+      const box = document.getElementById("cards");
+
+      if (q) {
+        const matchedPhrases = phrases.filter(p =>
+          p.ge.toLowerCase().includes(q) ||
+          p.tr.toLowerCase().includes(q) ||
+          p.ru.toLowerCase().includes(q) ||
+          (p.note && p.note.toLowerCase().includes(q)) ||
+          p.category.toLowerCase().includes(q)
+        );
+
+        if (!matchedPhrases.length) {
+          const gUrl = `https://translate.google.com/?sl=ru&tl=ka&text=${encodeURIComponent(searchQuery)}&op=translate`;
+          box.innerHTML = `<div class="empty">В сборнике не нашлось<br><a class="translate-link" href="${gUrl}" target="_blank">Найти в Google Переводчике</a></div>`;
+          return;
+        }
+        box.innerHTML = matchedPhrases.map(createCardHTML).join("");
+        return;
+      }
+
+      const groupCats = categoryGroups[activeCategory];
+      const filtered = phrases.filter(p => !groupCats || groupCats.includes(p.category));
+      box.innerHTML = filtered.map(createCardHTML).join("");
+    }
+
+    function renderDaily() {
+      const dayIndex = new Date().getDate() % phrases.length;
+      document.getElementById("daily-card").innerHTML = createCardHTML(phrases[dayIndex]);
+    }
+
+    function renderFavs() {
+      const favList = phrases.filter(p => favs.includes(p.id));
+      document.getElementById("fav-cards").innerHTML = favList.length
+        ? favList.map(createCardHTML).join("")
+        : `<div class="empty">Пока пусто. Нажимай ☆ на любой карточке, чтобы сохранить фразу.</div>`;
+    }
+
+    document.getElementById("search-input").addEventListener("input", e => { searchQuery = e.target.value; renderCards(); });
+    document.getElementById("tr-input").addEventListener("input", updateGoogleLink);
+
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["topics", "translate", "daily", "fav"].forEach(t => {
+          document.getElementById("view-" + t).style.display = t === tab ? "block" : "none";
+        });
+        if (tab === "fav") renderFavs();
+        if (tab === "daily") renderDaily();
+      });
+    });
+
+    const bottomNav = document.querySelector(".bottom-nav");
+    document.querySelectorAll("input, textarea").forEach(el => {
+      el.addEventListener("focus", () => bottomNav.classList.add("hidden"));
+      el.addEventListener("blur", () => bottomNav.classList.remove("hidden"));
+    });
+
+    renderCategories();
+    renderCards();
+    renderDaily();
+  </script>
+</body>
+</html>
