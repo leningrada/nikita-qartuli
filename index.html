@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Qartuli для Никиты</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b1110;
+      --surface: #131c1a;
+      --surface-alt: #182421;
+      --border: #21332e;
+      --text-main: #f3f7f6;
+      --text-muted: #94a8a3;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --emerald-bright: #34d399;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      padding-bottom: 84px;
+    }
+
+    .container { max-width: 520px; margin: 0 auto; padding: 18px 16px 24px; }
+
+    .hero {
+      background: linear-gradient(135deg, #0d2620 0%, #101917 100%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--emerald-soft);
+      color: var(--emerald-bright);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 { margin: 0 0 6px; font-size: 25px; font-weight: 800; }
+    .hero p { margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.4; }
+    .stats { margin-top: 12px; display: flex; gap: 14px; font-size: 13px; color: var(--emerald-bright); font-weight: 600; }
+
+    .search-box { position: relative; margin-bottom: 14px; }
+    .search-box input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px 13px 42px;
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--emerald); }
+    .search-box input::placeholder { color: var(--text-muted); }
+    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; opacity: 0.7; }
+
+    .categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
+    .categories::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--emerald); color: #041f16; border-color: var(--emerald); }
+
+    .card-list { display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+    .card-category { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--emerald-bright); font-weight: 700; }
+    .fav-btn { background: transparent; border: none; font-size: 20px; cursor: pointer; padding: 0; color: var(--text-muted); }
+    .fav-btn.active { color: var(--emerald-bright); }
+
+    .georgian { font-size: 21px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; line-height: 1.3; }
+    .transcription { font-size: 15px; color: var(--emerald-bright); font-weight: 500; margin-bottom: 6px; }
+    .translation { font-size: 15px; color: #dce6e4; margin-bottom: 6px; line-height: 1.35; }
+    .note { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; font-style: italic; }
+
+    .audio-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--emerald-soft); color: var(--emerald-bright);
+      border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 12px;
+      padding: 9px 14px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Компактные строки словаря */
+    .dict-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .dict-ru { font-size: 15px; font-weight: 600; color: var(--text-main); }
+    .dict-cat { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .dict-ge-wrap { text-align: right; }
+    .dict-ge { font-size: 16px; font-weight: 700; color: var(--emerald-bright); }
+    .dict-tr { font-size: 12px; color: var(--text-muted); }
+
+    .translate-link {
+      display: inline-block;
+      margin-top: 12px;
+      background: var(--emerald);
+      color: #041f16;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px 18px;
+      border-radius: 12px;
+    }
+
+    .empty { text-align: center; padding: 34px 16px; color: var(--text-muted); font-size: 15px; }
+    .section-label { font-size: 13px; color: var(--emerald-bright); font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 10px; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(11, 17, 16, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around;
+      padding: 10px 4px calc(10px + env(safe-area-inset-bottom));
+      z-index: 10;
+    }
+    .nav-item {
+      background: transparent; border: none; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 10px;
+    }
+    .nav-item.active { color: var(--emerald-bright); }
+    .nav-icon { font-size: 19px; line-height: 1; }
+
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-20px);
+      background: #1b2c27; color: var(--text-main); border: 1px solid var(--emerald);
+      padding: 10px 16px; border-radius: 12px; font-size: 13px; opacity: 0;
+      pointer-events: none; transition: all 0.25s ease; z-index: 20; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="container">
+    <div class="hero">
+      <div class="badge">Личный сборник для Никиты</div>
+      <h1>Живой грузинский</h1>
+      <p>Разговорные фразы с моей озвучкой + встроенный русско-грузинский словарь.</p>
+      <div class="stats">
+        <span id="stat-phrases">0 фраз</span>
+        <span id="stat-dict">0 слов в словаре</span>
+      </div>
+    </div>
+
+    <!-- Вкладка 1: Темы (фразы) -->
+    <div id="view-topics">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Найти фразу..." />
+      </div>
+      <div class="categories" id="categories"></div>
+      <div class="card-list" id="cards"></div>
+    </div>
+
+    <!-- Вкладка 2: Словарь -->
+    <div id="view-dict" style="display: none;">
+      <div class="section-label">Русско-грузинский словарь</div>
+      <div class="search-box">
+        <span class="search-icon">📖</span>
+        <input type="text" id="dict-search-input" placeholder="Поиск слова (рус. или груз.)..." />
+      </div>
+      <div class="categories" id="dict-categories"></div>
+      <div class="card-list" id="dict-list"></div>
+    </div>
+
+    <!-- Вкладка 3: Фраза дня -->
+    <div id="view-daily" style="display: none;">
+      <div class="section-label">Фраза дня</div>
+      <div id="daily-card"></div>
+    </div>
+
+    <!-- Вкладка 4: Избранное -->
+    <div id="view-fav" style="display: none;">
+      <div class="section-label">Сохранённые фразы</div>
+      <div class="card-list" id="fav-cards"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="topics"><span class="nav-icon">📚</span><span>Темы</span></button>
+    <button class="nav-item" data-tab="dict"><span class="nav-icon">📖</span><span>Словарь</span></button>
+    <button class="nav-item" data-tab="daily"><span class="nav-icon">✨</span><span>Фраза дня</span></button>
+    <button class="nav-item" data-tab="fav"><span class="nav-icon">★</span><span>Избранное</span></button>
+  </nav>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    // 1. ФРАЗЫ (из разделов сборника)
+    const phrases = [
+      { id: 1, category: "Приветствие", ge: "გამარჯობა!", tr: "гамарджОба!", ru: "Здравствуйте! / Привет!", note: "Универсальное приветствие", audio: "audio/gamarjoba.mp3" },
+      { id: 2, category: "Приветствие", ge: "მოგესალმებით!", tr: "могесалмЕбит!", ru: "Приветствую вас!", note: "Более вежливый вариант", audio: "audio/mogesalmebit.mp3" },
+      { id: 3, category: "Приветствие", ge: "დილა / დღე / საღამო მშვიდობისა!", tr: "дИла / дге / сагАмо мшвидобИса!", ru: "Доброе утро / день / вечер!", note: "", audio: "audio/dila.mp3" },
+      { id: 4, category: "С незнакомцем", ge: "უკაცრავად, ვერ დამეხმარებით?", tr: "укацрАвад, вер дамехмарЕбит?", ru: "Извините, можете мне помочь?", note: "", audio: "audio/help.mp3" },
+      { id: 5, category: "С незнакомцем", ge: "ძალიან ნაცნობი სახე გაქვთ!", tr: "дзАлиан нацнОби сАхе гаквт!", ru: "У вас очень знакомое лицо!", note: "", audio: "audio/face.mp3" },
+      { id: 6, category: "С друзьями", ge: "რას შვრები?", tr: "рас шврЕби?", ru: "Чё делаешь? / Чем занимаешься?", note: "", audio: "audio/rasshvrebi.mp3" },
+      { id: 7, category: "С друзьями", ge: "ტვინი შეჭამა ჩემმა უფროსმა", tr: "твИни шечАма чЕмма уфрОсма", ru: "Задолбал мой начальник", note: "Досл.: съел мозги", audio: "audio/tvini.mp3" },
+      { id: 8, category: "С друзьями", ge: "წამოხვალ დღეს კინოში?", tr: "цамохвАл дгес кинОши?", ru: "Пойдёшь сегодня в кино?", note: "", audio: "audio/kino.mp3" },
+      { id: 9, category: "В ресторане", ge: "ჩვეულებრივი რძით თუ ალტერნატიულით?", tr: "чвеулебрИви рдзит ту алтернатиУлит?", ru: "На обычном или альтернативном молоке?", note: "Часто спрашивают в кофейнях", audio: "audio/milk.mp3" },
+      { id: 10, category: "В ресторане", ge: "ანგარიში, თუ შეიძლება", tr: "ангарИши, ту шеицлЕба", ru: "Счёт, пожалуйста", note: "", audio: "audio/angarishi.mp3" },
+      { id: 11, category: "В ресторане", ge: "ძალიან გემრიელია!", tr: "дзАлиан гемриЭлиа!", ru: "Очень вкусно!", note: "", audio: "audio/gemrielia.mp3" },
+      { id: 12, category: "В транспорте", ge: "აქ გამიჩერეთ, თუ შეიძლება", tr: "ак гамичерЕт, ту шеицлЕба", ru: "Здесь остановите, пожалуйста", note: "", audio: "audio/stop.mp3" },
+      { id: 13, category: "В транспорте", ge: "ეს მიდის საბურთალოზე?", tr: "эс мИдис сабуртАлозе?", ru: "Этот едет на Сабуртало?", note: "", audio: "audio/saburtalo.mp3" },
+      { id: 14, category: "Конфликты", ge: "რა სისულელეა!", tr: "ра сисулЕлеа!", ru: "Что за глупости!", note: "", audio: "audio/sisulelea.mp3" },
+      { id: 15, category: "Конфликты", ge: "ვინ მოგცა ამის უფლება?!", tr: "вин мОгца амис уфлЕба?!", ru: "Кто тебе дал на это право?!", note: "", audio: "audio/ufleba.mp3" },
+      { id: 16, category: "Прощаемся", ge: "ნახვამდის!", tr: "нахвАмдис!", ru: "До свидания!", note: "", audio: "audio/nakhvamdis.mp3" },
+      { id: 17, category: "Прощаемся", ge: "დროებით!", tr: "дроЭбит!", ru: "До скорого! / Пока!", note: "", audio: "audio/droebit.mp3" }
+    ];
+
+    // 2. ВСТРОЕННЫЙ БАЗОВЫЙ СЛОВАРЬ
+    const dictionary = [
+      { cat: "Вежливость", ru: "Да", ge: "კი / დიახ", tr: "ки / дИах" },
+      { cat: "Вежливость", ru: "Нет", ge: "არა", tr: "Ара" },
+      { cat: "Вежливость", ru: "Спасибо", ge: "მადლობა", tr: "мадлОба" },
+      { cat: "Вежливость", ru: "Пожалуйста (просьба)", ge: "თუ შეიძლება", tr: "ту шеицлЕба" },
+      { cat: "Вежливость", ru: "Пожалуйста (в ответ)", ge: "არაფრის", tr: "арафрИс" },
+      { cat: "Вежливость", ru: "Извините", ge: "უკაცრავად / ბოდიში", tr: "укацрАвад / бодИши" },
+      { cat: "Вежливость", ru: "Хорошо", ge: "კარგი", tr: "кАрги" },
+      { cat: "Вежливость", ru: "Плохо", ge: "ცუდი", tr: "цУди" },
+      { cat: "Вежливость", ru: "Не понимаю", ge: "ვერ გავიგე", tr: "вер гавИге" },
+      { cat: "Вежливость", ru: "Сколько стоит?", ge: "რა ღირს?", tr: "ра гирс?" },
+      { cat: "Город", ru: "Прямо", ge: "პირდაპირ", tr: "пирдапИр" },
+      { cat: "Город", ru: "Налево", ge: "მარცხნივ", tr: "мАрцхнив" },
+      { cat: "Город", ru: "Направо", ge: "მარჯვნივ", tr: "мАрчжвнив" },
+      { cat: "Город", ru: "Где находится?", ge: "სად არის?", tr: "сад Арис?" },
+      { cat: "Город", ru: "Остановка", ge: "გაჩერება", tr: "гачерЕба" },
+      { cat: "Город", ru: "Метро", ge: "მეტრო", tr: "мЭтро" },
+      { cat: "Город", ru: "Аптека", ge: "აფთიაქი", tr: "афтИаки" },
+      { cat: "Город", ru: "Магазин", ge: "მაღაზია", tr: "магазИа" },
+      { cat: "Город", ru: "Улица", ge: "ქუჩა", tr: "кУча" },
+      { cat: "Город", ru: "Дом", ge: "სახლი", tr: "сАхли" },
+      { cat: "Еда и напитки", ru: "Вода", ge: "წყალი", tr: "цкАли" },
+      { cat: "Еда и напитки", ru: "Хлеб", ge: "პური", tr: "пУри" },
+      { cat: "Еда и напитки", ru: "Вино", ge: "ღვინო", tr: "гвИно" },
+      { cat: "Еда и напитки", ru: "Пиво", ge: "ლუდი", tr: "лУди" },
+      { cat: "Еда и напитки", ru: "Кофе", ge: "ყავა", tr: "кАва" },
+      { cat: "Еда и напитки", ru: "Чай", ge: "ჩაი", tr: "чАи" },
+      { cat: "Еда и напитки", ru: "Мясо", ge: "ხორცი", tr: "хОрци" },
+      { cat: "Еда и напитки", ru: "Сыр", ge: "ყველი", tr: "квЭли" },
+      { cat: "Еда и напитки", ru: "Соль", ge: "მარილი", tr: "марИли" },
+      { cat: "Еда и напитки", ru: "Сахар", ge: "შაქარი", tr: "шакАри" },
+      { cat: "Еда и напитки", ru: "Счёт", ge: "ანგარიში", tr: "ангарИши" },
+      { cat: "Люди и время", ru: "Я", ge: "მე", tr: "ме" },
+      { cat: "Люди и время", ru: "Ты", ge: "შენ", tr: "шен" },
+      { cat: "Люди и время", ru: "Мы", ge: "ჩვენ", tr: "чвен" },
+      { cat: "Люди и время", ru: "Друг", ge: "მეგობარი", tr: "мегобАри" },
+      { cat: "Люди и время", ru: "Мама", ge: "დედა", tr: "дЭда" },
+      { cat: "Люди и время", ru: "Папа", ge: "მამა", tr: "мАма" },
+      { cat: "Люди и время", ru: "Сегодня", ge: "დღეს", tr: "дгес" },
+      { cat: "Люди и время", ru: "Завтра", ge: "ხვალ", tr: "хвал" },
+      { cat: "Люди и время", ru: "Вчера", ge: "გუშინ", tr: "гУшин" },
+      { cat: "Люди и время", ru: "Сейчас", ge: "ახლა", tr: "Ахла" }
+    ];
+
+    const categories = ["Все", ...new Set(phrases.map(p => p.category))];
+    const dictCategories = ["Все", ...new Set(dictionary.map(d => d.cat))];
+    let activeCategory = "Все";
+    let activeDictCat = "Все";
+    let searchQuery = "";
+    let dictSearchQuery = "";
+    let favs = JSON.parse(localStorage.getItem("nikita_favs") || "[]");
+    let currentAudio = null;
+
+    document.getElementById("stat-phrases").textContent = `${phrases.length} фраз`;
+    document.getElementById("stat-dict").textContent = `${dictionary.length} слов в словаре`;
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function playAudio(src) {
+      if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+      currentAudio = new Audio(src);
+      currentAudio.play().catch(() => showToast("Озвучка ещё не добавлена: " + src));
+    }
+
+    function toggleFav(id) {
+      favs = favs.includes(id) ? favs.filter(i => i !== id) : [...favs, id];
+      localStorage.setItem("nikita_favs", JSON.stringify(favs));
+      renderCards(); renderFavs(); renderDaily();
+    }
+
+    function createCardHTML(p) {
+      const isFav = favs.includes(p.id);
+      return `
+        <div class="card">
+          <div class="card-top">
+            <span class="card-category">${p.category}</span>
+            <button class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFav(${p.id})">${isFav ? "★" : "☆"}</button>
+          </div>
+          <div class="georgian">${p.ge}</div>
+          <div class="transcription">${p.tr}</div>
+          <div class="translation">${p.ru}</div>
+          ${p.note ? `<div class="note">${p.note}</div>` : ""}
+          <button class="audio-btn" onclick="playAudio('${p.audio}')"><span>▶</span> Слушать озвучку</button>
+        </div>
+      `;
+    }
+
+    function renderCategories() {
+      document.getElementById("categories").innerHTML = categories.map(cat =>
+        `<button class="chip ${cat === activeCategory ? "active" : ""}" onclick="activeCategory='${cat}';renderCategories();renderCards();">${cat}</button>`
+      ).join("");
+    }
+
+    function renderCards() {
+      const q = searchQuery.toLowerCase().trim();
+      const filtered = phrases.filter(p =>
+        (activeCategory === "Все" || p.category === activeCategory) &&
+        (!q || p.ge.toLowerCase().includes(q) || p.tr.toLowerCase().includes(q) || p.ru.toLowerCase().includes(q))
+      );
+      const box = document.getElementById("cards");
+      if (!filtered.length) {
+        const gUrl = `https://translate.google.com/?sl=ru&tl=ka&text=${encodeURIComponent(searchQuery)}&op=translate`;
+        box.innerHTML = `<div class="empty">В карточках не нашлось<br><a class="translate-link" href="${gUrl}" target="_blank">Найти в Google Переводчике</a></div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(createCardHTML).join("");
+    }
+
+    function renderDictCategories() {
+      document.getElementById("dict-categories").innerHTML = dictCategories.map(cat =>
+        `<button class="chip ${cat === activeDictCat ? "active" : ""}" onclick="activeDictCat='${cat}';renderDictCategories();renderDict();">${cat}</button>`
+      ).join("");
+    }
+
+    function renderDict() {
+      const q = dictSearchQuery.toLowerCase().trim();
+      const filtered = dictionary.filter(d =>
+        (activeDictCat === "Все" || d.cat === activeDictCat) &&
+        (!q || d.ru.toLowerCase().includes(q) || d.ge.toLowerCase().includes(q) || d.tr.toLowerCase().includes(q))
+      );
+      const box = document.getElementById("dict-list");
+      if (!filtered.length) {
+        const gUrl = `https://translate.google.com/?sl=ru&tl=ka&text=${encodeURIComponent(dictSearchQuery)}&op=translate`;
+        box.innerHTML = `<div class="empty">Такого слова пока нет в базе<br><a class="translate-link" href="${gUrl}" target="_blank">Перевести в Google Переводчике</a></div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(d => `
+        <div class="dict-item">
+          <div>
+            <div class="dict-ru">${d.ru}</div>
+            <div class="dict-cat">${d.cat}</div>
+          </div>
+          <div class="dict-ge-wrap">
+            <div class="dict-ge">${d.ge}</div>
+            <div class="dict-tr">${d.tr}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderDaily() {
+      const dayIndex = new Date().getDate() % phrases.length;
+      document.getElementById("daily-card").innerHTML = createCardHTML(phrases[dayIndex]);
+    }
+
+    function renderFavs() {
+      const favList = phrases.filter(p => favs.includes(p.id));
+      document.getElementById("fav-cards").innerHTML = favList.length
+        ? favList.map(createCardHTML).join("")
+        : `<div class="empty">Пока пусто. Нажимай ☆ на любой карточке, чтобы сохранить фразу.</div>`;
+    }
+
+    document.getElementById("search-input").addEventListener("input", e => { searchQuery = e.target.value; renderCards(); });
+    document.getElementById("dict-search-input").addEventListener("input", e => { dictSearchQuery = e.target.value; renderDict(); });
+
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["topics", "dict", "daily", "fav"].forEach(t => {
+          document.getElementById("view-" + t).style.display = t === tab ? "block" : "none";
+        });
+        if (tab === "fav") renderFavs();
+        if (tab === "daily") renderDaily();
+      });
+    });
+
+    renderCategories();
+    renderCards();
+    renderDictCategories();
+    renderDict();
+    renderDaily();
+  </script>
+</body>
+</html>
