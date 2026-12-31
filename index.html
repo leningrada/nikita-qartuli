@@ -107,9 +107,15 @@
 
     .categories {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      flex-wrap: nowrap;
+      gap: 6px;
       margin-bottom: 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .categories::-webkit-scrollbar {
+      display: none;
     }
 
     .chip {
@@ -117,12 +123,14 @@
       color: var(--text-secondary);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 10px 15px;
+      padding: 9px 12px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.2s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .chip.active {
@@ -133,7 +141,7 @@
     }
 
     .chip[data-cat="Дипломатический минимум"].active,
-    .chip[data-cat="Сленг и мат"].active {
+    .chip[data-cat="Сленг"].active {
       background: linear-gradient(135deg, #f3d293 0%, var(--gold) 100%);
       color: #241906;
       box-shadow: 0 6px 16px rgba(229, 192, 123, 0.28);
@@ -356,23 +364,23 @@
     // Весь массив уже выстроен в утверждённом порядке для вкладки "Дипломатический минимум"
     const phrases = [
       // Неожиданный старт: смотрящий -> привет -> мат по нарастающей
-      { id: 139, category: "Сленг и мат", ge: "მაყურებელი", tr: "макуребели", ru: "смотрящий", note: "Это ты, Никит", audio: "audio/makurebeli.mp3" },
+      { id: 139, category: "Сленг", ge: "მაყურებელი", tr: "макуребели", ru: "смотрящий", note: "Это ты, Никит", audio: "audio/makurebeli.mp3" },
       { id: 12, category: "Общение", ge: "გამარჯობა!", tr: "гамарджоба!", ru: "Здравствуйте!", note: "", audio: "audio/gamarjoba.mp3" },
-      { id: 146, category: "Сленг и мат", ge: "ყლე", tr: "хле / клэ", ru: "хуй", note: "самое главное ругательство в грузинском", audio: "audio/kle.mp3" },
-      { id: 148, category: "Сленг и мат", ge: "ყლეო", tr: "хлео / клэо", ru: "хуйло / мудак", note: "", audio: "audio/kleo.mp3" },
-      { id: 8, category: "Сленг и мат", ge: "იცი რას გიზამ, შე ყლეო?", tr: "ици рас гизам, ше клео?", ru: "Знаешь, что с тобой сделаю, ты, уебок?", note: "", audio: "audio/itsi_ras_gizam.mp3" },
-      { id: 6, category: "Сленг и мат", ge: "ყლეზე მკიდია ვინ ხარ, გააჯვი!", tr: "клезе мкидиа вин хар, гааджви!", ru: "Мне похуй, кто ты, уебывай!", note: "", audio: "audio/kleze_mkidia_gaajvi.mp3" },
-      { id: 7, category: "Сленг и мат", ge: "ყლეზე მკიდია რას ფიქრობთ", tr: "клезе мкидиа рас пикробт", ru: "Мне пофиг на то, что вы думаете", note: "", audio: "audio/kleze_mkidia_pikrobt.mp3" },
+      { id: 146, category: "Сленг", ge: "ყლე", tr: "хле / клэ", ru: "хуй", note: "самое главное ругательство в грузинском", audio: "audio/kle.mp3" },
+      { id: 148, category: "Сленг", ge: "ყლეო", tr: "хлео / клэо", ru: "хуйло / мудак", note: "", audio: "audio/kleo.mp3" },
+      { id: 8, category: "Сленг", ge: "იცი რას გიზამ, შე ყლეო?", tr: "ици рас гизам, ше клео?", ru: "Знаешь, что с тобой сделаю, ты, уебок?", note: "", audio: "audio/itsi_ras_gizam.mp3" },
+      { id: 6, category: "Сленг", ge: "ყლეზე მკიდია ვინ ხარ, გააჯვი!", tr: "клезе мкидиа вин хар, гааджви!", ru: "Мне похуй, кто ты, уебывай!", note: "", audio: "audio/kleze_mkidia_gaajvi.mp3" },
+      { id: 7, category: "Сленг", ge: "ყლეზე მკიდია რას ფიქრობთ", tr: "клезе мкидиа рас пикробт", ru: "Мне пофиг на то, что вы думаете", note: "", audio: "audio/kleze_mkidia_pikrobt.mp3" },
 
       // Немного культурного
       { id: 13, category: "Общение", ge: "მოგესალმებით!", tr: "могесалмебит!", ru: "Приветствую / приветствуем вас!", note: "Вежливый вариант", audio: "audio/mogesalmebit.mp3" },
       { id: 14, category: "Общение", ge: "დილა / დღე / საღამო მშვიდობისა!", tr: "дила / дге / сагамо мшвидобиса!", ru: "Доброе утро!", note: "", audio: "audio/dila_dghe_saghamo.mp3" },
 
       // Цепочка "бози" по нарастающей
-      { id: 143, category: "Сленг и мат", ge: "ბოზი ხარ", tr: "бози хар", ru: "ты шлюха", note: "", audio: "audio/bozi_khar.mp3" },
-      { id: 144, category: "Сленг и мат", ge: "ბოზიშვილი", tr: "бозишвили", ru: "сукин сын", note: "", audio: "audio/bozishvili.mp3" },
-      { id: 5, category: "Сленг и мат", ge: "მაგარია, ბოზიშვილი!", tr: "магариа, бозишвили!", ru: "Какой охуенный / охуенная!", note: "о чем то, не о ком то", audio: "audio/magaria_bozishvili.mp3" },
-      { id: 4, category: "Сленг и мат", ge: "ბოზიშვილი ვიყო, თუ მე ეს არ გავაკეთო!", tr: "бозишвили вико, ту ме ес ар гавакето!", ru: "Я буду сыном шлюхи, если я это не сделаю!", note: "что то типо клятвы", audio: "audio/bozishvili_viko.mp3" },
+      { id: 143, category: "Сленг", ge: "ბოზი ხარ", tr: "бози хар", ru: "ты шлюха", note: "", audio: "audio/bozi_khar.mp3" },
+      { id: 144, category: "Сленг", ge: "ბოზიშვილი", tr: "бозишвили", ru: "сукин сын", note: "", audio: "audio/bozishvili.mp3" },
+      { id: 5, category: "Сленг", ge: "მაგარია, ბოზიშვილი!", tr: "магариа, бозишвили!", ru: "Какой охуенный / охуенная!", note: "о чем то, не о ком то", audio: "audio/magaria_bozishvili.mp3" },
+      { id: 4, category: "Сленг", ge: "ბოზიშვილი ვიყო, თუ მე ეს არ გავაკეთო!", tr: "бозишвили вико, ту ме ес ар гавакето!", ru: "Я буду сыном шлюхи, если я это не сделаю!", note: "что то типо клятвы", audio: "audio/bozishvili_viko.mp3" },
 
       // Снова привет и беседа
       { id: 15, category: "Общение", ge: "სალამი!", tr: "салами!", ru: "Привет!", note: "", audio: "audio/salami.mp3" },
@@ -380,9 +388,9 @@
       { id: 28, category: "Общение", ge: "როგორ ბრძანდებით?", tr: "рогор брдзандебит?", ru: "Как поживаете?", note: "типо очень вежливо", audio: "audio/rogor_brdzandebit.mp3" },
 
       // Цепочка "деда" по нарастающей
-      { id: 10, category: "Сленг и мат", ge: "ამის დედაც!", tr: "амис дедац!", ru: "Давай, мать его / черт возьми!", note: "", audio: "audio/amis_dedats.mp3" },
-      { id: 2, category: "Сленг и мат", ge: "მაგას დედას ვუტირებ", tr: "магас дедас вутиреб", ru: "Я покажу его мамке!", note: "типо ему пизда", audio: "audio/magas_dedas_vutireb.mp3" },
-      { id: 1, category: "Сленг и мат", ge: "შენი დედა შევეცი!", tr: "шени деда шевеци!", ru: "Еб твою мать", note: "", audio: "audio/sheni_deda_shevetsi.mp3" },
+      { id: 10, category: "Сленг", ge: "ამის დედაც!", tr: "амис дедац!", ru: "Давай, мать его / черт возьми!", note: "", audio: "audio/amis_dedats.mp3" },
+      { id: 2, category: "Сленг", ge: "მაგას დედას ვუტირებ", tr: "магас дедас вутиреб", ru: "Я покажу его мамке!", note: "типо ему пизда", audio: "audio/magas_dedas_vutireb.mp3" },
+      { id: 1, category: "Сленг", ge: "შენი დედა შევეცი!", tr: "шени деда шевеци!", ru: "Еб твою мать", note: "", audio: "audio/sheni_deda_shevetsi.mp3" },
 
       // Беседа и друзья
       { id: 29, category: "Общение", ge: "როგორ გიკითხოთ?", tr: "рогор гикитхот?", ru: "Как поживаете?", note: "Досл.: как вас спрашивать?", audio: "audio/rogor_gikitkhot.mp3" },
@@ -392,10 +400,10 @@
       { id: 33, category: "Общение", ge: "როგორ გამიხარდა შენი ნახვა!", tr: "рогор гамихарда шени нахва!", ru: "Как я рад(а) тебя видеть!", note: "", audio: "audio/gamikharda_sheni_nakhva.mp3" },
 
       // Комплимент + неожиданный поворот
-      { id: 141, category: "Сленг и мат", ge: "მომწონს შენი...", tr: "момцонс шени...", ru: "мне нравится твоя...- например попа", note: "", audio: "audio/momtsons_sheni.mp3" },
-      { id: 140, category: "Сленг и мат", ge: "ძუძუები", tr: "дзудзуеби", ru: "сиськи", note: "", audio: "audio/dzudzuebi.mp3" },
-      { id: 142, category: "Сленг и мат", ge: "ტრაკი", tr: "траки", ru: "жопа", note: "", audio: "audio/traki.mp3" },
-      { id: 145, category: "Сленг и мат", ge: "ფუჩუ", tr: "пучу", ru: "киска (женская))", note: "", audio: "audio/puchu.mp3" },
+      { id: 141, category: "Сленг", ge: "მომწონს შენი...", tr: "момцонс шени...", ru: "мне нравится твоя...- например попа", note: "", audio: "audio/momtsons_sheni.mp3" },
+      { id: 140, category: "Сленг", ge: "ძუძუები", tr: "дзудзуеби", ru: "сиськи", note: "", audio: "audio/dzudzuebi.mp3" },
+      { id: 142, category: "Сленг", ge: "ტრაკი", tr: "траки", ru: "жопа", note: "", audio: "audio/traki.mp3" },
+      { id: 145, category: "Сленг", ge: "ფუჩუ", tr: "пучу", ru: "киска (женская))", note: "", audio: "audio/puchu.mp3" },
 
       // Знакомства
       { id: 34, category: "Общение", ge: "რა გქვიათ? / რა გქვია?", tr: "ра гквиат? / ра гквиа?", ru: "Как вас зовут? / Как тебя зовут", note: "", audio: "audio/ra_gkviat.mp3" },
@@ -405,10 +413,10 @@
       { id: 43, category: "Общение", ge: "შეიძლება ყავაზე დაგპატიჟო?", tr: "шеидзлеба кавазе дагпатижо?", ru: "Можно тебя пригласить на кофе?", note: "", audio: "audio/kavaze_dagpatizho.mp3" },
 
       // Жёсткий залп
-      { id: 147, category: "Сленг и мат", ge: "გააჯვი", tr: "гааджви", ru: "свали / отвали / иди на хуй", note: "", audio: "audio/gaajvi.mp3" },
-      { id: 3, category: "Сленг и мат", ge: "რა თქვი, შე მუტელო?", tr: "ра ткви, ше мутело?", ru: "Что ты сказал, пизда ты такая?", note: "", audio: "audio/ra_tkvi_she_mutelo.mp3" },
-      { id: 9, category: "Сленг и мат", ge: "მოკეტე, შე ნაბიჭვარო!", tr: "мокете, ше набичваро!", ru: "Заткнись, негодяй!", note: "", audio: "audio/mokete_nabichvaro.mp3" },
-      { id: 11, category: "Сленг и мат", ge: "ძუკნა!", tr: "дзукна!", ru: "сучка!", note: "", audio: "audio/dzukna.mp3" },
+      { id: 147, category: "Сленг", ge: "გააჯვი", tr: "гааджви", ru: "свали / отвали / иди на хуй", note: "", audio: "audio/gaajvi.mp3" },
+      { id: 3, category: "Сленг", ge: "რა თქვი, შე მუტელო?", tr: "ра ткви, ше мутело?", ru: "Что ты сказал, пизда ты такая?", note: "", audio: "audio/ra_tkvi_she_mutelo.mp3" },
+      { id: 9, category: "Сленг", ge: "მოკეტე, შე ნაბიჭვარო!", tr: "мокете, ше набичваро!", ru: "Заткнись, негодяй!", note: "", audio: "audio/mokete_nabichvaro.mp3" },
+      { id: 11, category: "Сленг", ge: "ძუკნა!", tr: "дзукна!", ru: "сучка!", note: "", audio: "audio/dzukna.mp3" },
 
       // Комплименты и друзья
       { id: 52, category: "Общение", ge: "არაჩვეულებრივად გამოიყურებით!", tr: "арачвеулебривад гамоикуребит!", ru: "Необычайно выглядите (типо неотразимо)!", note: "", audio: "audio/arachveulebrivad.mp3" },
@@ -427,7 +435,7 @@
 
     const categoryGroups = {
       "Дипломатический минимум": null,
-      "Сленг и мат": ["Сленг и мат"],
+      "Сленг": ["Сленг"],
       "Общение": ["Общение"]
     };
 
@@ -557,7 +565,7 @@
 
     function createCardHTML(p) {
       const isFav = favs.includes(p.id);
-      const isSlang = p.category === "Сленг и мат";
+      const isSlang = p.category === "Сленг";
       const isPlaying = currentPlayingId === p.id && !isPaused;
       const isPausedCurrent = currentPlayingId === p.id && isPaused;
 
